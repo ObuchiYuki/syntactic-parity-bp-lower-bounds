@@ -4,9 +4,11 @@
 
 [![verify](https://github.com/ObuchiYuki/syntactic-parity-bp-lower-bounds/actions/workflows/verify.yml/badge.svg)](https://github.com/ObuchiYuki/syntactic-parity-bp-lower-bounds/actions/workflows/verify.yml)
 [![lean](https://github.com/ObuchiYuki/syntactic-parity-bp-lower-bounds/actions/workflows/lean.yml/badge.svg)](https://github.com/ObuchiYuki/syntactic-parity-bp-lower-bounds/actions/workflows/lean.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24650586.svg)](https://doi.org/10.5281/zenodo.24650586)
 
 **Author:** Yuki Obuchi  
 **First published:** 2026-11-29  
+**DOI:** [10.5281/zenodo.24650586](https://doi.org/10.5281/zenodo.24650586) (all versions; per-version DOIs are listed on Zenodo)  
 **Status:** research note (not peer-reviewed). Conditional on the statements of OpenAI's paper listed under [Premises](#premises). The elementary lemmas that do not depend on that paper are machine-checked in Lean 4 ([lean/](lean/)).
 
 ## What this is
@@ -139,7 +141,7 @@ cd lean && lake exe cache get && lake build && lake env lean BP/Axioms.lean
 
 Use GitHub's "Cite this repository" button, or see [CITATION.cff](CITATION.cff).
 
-> Yuki Obuchi. *Syntactic Read-Once Parity Branching Programs: Lower Bounds Conditional on OpenAI's Hamiltonian-Cycle Theorems.* Research note, 2026. https://github.com/ObuchiYuki/syntactic-parity-bp-lower-bounds
+> Yuki Obuchi. *Syntactic Read-Once Parity Branching Programs: Lower Bounds Conditional on OpenAI's Hamiltonian-Cycle Theorems.* Research note, 2026. Zenodo. https://doi.org/10.5281/zenodo.24650586
 
 ## Acknowledgments
 
