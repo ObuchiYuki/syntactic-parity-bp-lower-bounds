@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this result, please cite it as below."
+type: software
+title: "Syntactic Read-Once Parity Branching Programs: Lower Bounds Conditional on OpenAI's Hamiltonian-Cycle Theorems"
+abstract: >-
+  Assuming the statements of OpenAI's paper "Circuit lower bounds for
+  Hamiltonian cycle and the permanent" (2026-11-24), there is an explicit
+  family H_n in P such that every syntactic read-once parity branching
+  program, and every syntactically multilinear circuit or ABP over F_2,
+  computing H_n has size greater than 2^{n^{eps_0}} for a non-effective
+  eps_0 > 0. The bound extends to syntactic (1,+k) parity branching programs
+  with k <= n^{eps_1} and to a circuit version. The truth of the "ports"
+  dichotomy of that paper is not assumed. These are corollaries of OpenAI's
+  theorems plus elementary lemmas; the lemmas that do not depend on the paper
+  are formalized in Lean 4. Nothing is claimed for general circuits, and this
+  is not a solution of Jukna's Research Problem 16.14. Research note; not
+  peer-reviewed.
+authors:
+  - given-names: Yuki
+    family-names: Obuchi
+version: 1.0.0
+date-released: 2026-11-29
+repository-code: "https://github.com/ObuchiYuki/syntactic-parity-bp-lower-bounds"
+url: "https://github.com/ObuchiYuki/syntactic-parity-bp-lower-bounds"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - parity branching programs
+  - read-once branching programs
+  - syntactic multilinearity
+  - Hamiltonian cycle
+  - circuit lower bounds
+  - Lean 4

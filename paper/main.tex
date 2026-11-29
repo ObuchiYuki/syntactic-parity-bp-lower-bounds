@@ -1,0 +1,55 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Lower Bounds for Syntactic Read-Once Parity Branching Programs and Related Restricted Circuits, Conditional on OpenAI's Hamiltonian-Cycle Theorems},
+  pdfauthor={Yuki Obuchi},
+  pdfsubject={Lower bounds for syntactic read-once parity branching programs},
+  pdfkeywords={parity branching programs, syntactic read-once, syntactically multilinear circuits, algebraic branching programs, Hamiltonian cycle, Boolean function complexity, Lean 4},
+  pdfcreator={LaTeX},
+}
+% Named statements: the names and numbers of the source are kept verbatim.
+\newcommand{\stmtname}{}
+\newtheorem*{namedthmx}{\stmtname}
+\theoremstyle{definition}
+\newtheorem*{nameddefx}{\stmtname}
+\theoremstyle{remark}
+\newtheorem*{namedremx}{\stmtname}
+\NewDocumentEnvironment{thm}{m o}{\renewcommand{\stmtname}{#1}\IfValueTF{#2}{\begin{namedthmx}[#2]}{\begin{namedthmx}}}{\end{namedthmx}}
+\NewDocumentEnvironment{dfn}{m o}{\renewcommand{\stmtname}{#1}\IfValueTF{#2}{\begin{nameddefx}[#2]}{\begin{nameddefx}}}{\end{nameddefx}}
+\NewDocumentEnvironment{rem}{m o}{\renewcommand{\stmtname}{#1}\IfValueTF{#2}{\begin{namedremx}[#2]}{\begin{namedremx}}}{\end{namedremx}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\ports}{\mathrm{ports}(2)}
+\newcommand{\nports}{\neg\mathrm{ports}(2)}
+\newcommand{\ExactHC}{\mathrm{ExactHC}}
+\newcommand{\HC}{\mathrm{HC}}
+\newcommand{\BPone}{\oplus\mathrm{BP1}}
+\newcommand{\vars}{\mathrm{vars}}
+\newcommand{\cl}{\operatorname{cl}}
+\title{Lower Bounds for Syntactic Read-Once Parity Branching Programs and Related Restricted Circuits, Conditional on OpenAI's Hamiltonian-Cycle Theorems}
+\author{Yuki Obuchi}
+\date{Research note, first published 2026-11-29\\ \small \url{https://github.com/ObuchiYuki/syntactic-parity-bp-lower-bounds}}
+\begin{document}
+\maketitle
+\begin{abstract}
+We record consequences of statements of OpenAI's paper ``Circuit lower bounds for Hamiltonian cycle and the permanent'' (2026-11-24), which we assume to be correct and use as premises, combined with elementary lemmas proved here. The main statement gives an explicit family $H_n$ in P such that every syntactic read-once parity branching program, every syntactically multilinear arithmetic circuit over $\mathbb F_2$ and every syntactically multilinear ABP over $\mathbb F_2$ computing $H_n$ has size greater than $2^{n^{\varepsilon_0}}$ for all large $n$, where $\varepsilon_0>0$ is a non-effective constant. The bound extends to syntactic $(1,+k)$ parity branching programs with $k\le n^{\varepsilon_1}$, and to a circuit version for $\{\oplus,\wedge\}$-circuits with few rereads per parse tree and bounded syntactic degree. The truth of the ``ports'' dichotomy of that paper is not assumed; the proof covers both cases. Nothing is claimed for general circuits, and this is not a solution of Jukna's Research Problem~16.14. The main lemmas that do not depend on the premises from that paper are formalized in Lean~4. No human has reviewed this note.
+\end{abstract}
+
+\input{body.tex}
+
+\section*{Verification and formalization}
+The repository contains \texttt{verify.py}, a standalone checker (Python standard library only) of the definitions and of the elementary lemmas on random small instances, and a Lean~4 formalization in \texttt{lean/} of the elementary lemmas that do not depend on [HC]: Lemma ALG (\texttt{BP.alg}), Lemma LOW and Corollary LOW-HC (\texttt{BP.low\_support}, \texttt{BP.low\_component}, \texttt{BP.low\_hc}), Lemma R1 in the edge version with $L\le\max(1,S_E)$ (\texttt{BP.r1}, \texttt{BP.r1\_balanced}), Lemma SMC (\texttt{BP.smc}), Lemmas ML and ALG-k$'$ (\texttt{BP.lemma\_ML}, \texttt{BP.alg\_k'}) and parts (a)--(e) of Lemma BELT. There is no \texttt{sorry}, and the only axioms are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The definitions to audit are in \texttt{lean/BP/Defs.lean}. Nothing that depends on [HC] is formalized, nor the vertex version of Lemma R1, part (f) of Lemma BELT, Theorem D or Theorem D-circ.
+
+\section*{Acknowledgments}
+The arguments, their proofs and the Lean formalization were drafted and checked with the help of AI assistants (Claude by Anthropic; Gemini by Google for the cross-family checks). As stated at the beginning, no human has reviewed them.
+
+\input{refs.tex}
+
+\vfill
+\noindent\small This note is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0). The accompanying code is MIT-licensed.
+\end{document}

@@ -1,0 +1,147 @@
+== Defs
+== Paths
+== Anf
+BP/Anf.lean:55:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/Anf.lean:55:23: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+== ALG
+== LOW
+BP/LOW.lean:64:18: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/LOW.lean:75:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+BP/LOW.lean:93:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/LOW.lean:96:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/LOW.lean:96:47: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/LOW.lean:96:62: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/LOW.lean:98:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/LOW.lean:100:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/LOW.lean:110:14: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/LOW.lean:111:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/LOW.lean:112:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/LOW.lean:114:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/LOW.lean:114:23: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/LOW.lean:118:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+== LOWHC
+== R1
+BP/R1.lean:294:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+BP/R1.lean:306:23: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/R1.lean:312:23: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/R1.lean:342:23: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+== SMC
+BP/SMC.lean:50:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:51:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:54:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:77:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:77:25: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+BP/SMC.lean:77:37: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+BP/SMC.lean:80:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:83:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:83:24: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+BP/SMC.lean:87:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:87:24: warning: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+BP/SMC.lean:198:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:198:21: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:199:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:199:21: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:201:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:201:24: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:204:33: warning: `if_false` has been deprecated: Use `ite_false` instead
+BP/SMC.lean:206:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:206:24: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:217:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:217:21: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:218:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:218:21: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:220:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:220:24: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:224:31: warning: `if_false` has been deprecated: Use `ite_false` instead
+BP/SMC.lean:226:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:226:24: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:272:66: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:299:17: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:300:15: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:302:17: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:304:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+BP/SMC.lean:305:15: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:311:67: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:312:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:312:27: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:319:41: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:319:53: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:327:41: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:327:53: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:334:39: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:334:51: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:421:66: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:426:65: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:427:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:439:8: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+BP/SMC.lean:439:19: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+BP/SMC.lean:440:8: warning: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+BP/SMC.lean:440:19: warning: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+BP/SMC.lean:461:10: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+BP/SMC.lean:463:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:464:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:480:18: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:487:34: warning: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+BP/SMC.lean:490:34: warning: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+BP/SMC.lean:490:47: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/SMC.lean:493:18: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/SMC.lean:501:10: warning: `dif_neg` has been deprecated: Use `dite_eq_right` instead
+BP/SMC.lean:537:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+== ALGkCirc
+== ALGk
+BP/ALGk.lean:103:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/ALGk.lean:109:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/ALGk.lean:122:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/ALGk.lean:124:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/ALGk.lean:124:23: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+BP/ALGk.lean:128:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/ALGk.lean:128:23: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/ALGk.lean:129:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/ALGk.lean:129:33: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+BP/ALGk.lean:165:20: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+== BELT
+== Axioms
+'BP.alg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.low_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.low_component' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.low_component_bool' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.low_hc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.r1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.r1_balanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.r1_bound_needs_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.smc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.alg_k'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.alg_k'_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.lemma_ML' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.belt_a1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.belt_a2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.belt_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.belt_b'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.belt_c' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.belt_d' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BP.belt_e' depends on axioms: [propext, Classical.choice, Quot.sound]
+./build.sh Defs Paths Anf ALG LOW LOWHC R1 SMC ALGkCirc ALGk BELT Axioms  48.20s user 35.45s system 40% cpu 3:26.94 total

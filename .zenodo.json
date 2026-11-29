@@ -1,0 +1,21 @@
+{
+  "title": "Syntactic Read-Once Parity Branching Programs: Lower Bounds Conditional on OpenAI's Hamiltonian-Cycle Theorems",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "<p>Assuming the statements of OpenAI's paper <i>Circuit lower bounds for Hamiltonian cycle and the permanent</i> (2026-11-24), listed precisely in the note, there is an explicit family H<sub>n</sub> in P such that every syntactic read-once parity branching program, and every syntactically multilinear arithmetic circuit or ABP over F<sub>2</sub>, computing H<sub>n</sub> has size greater than 2<sup>n<sup>&epsilon;<sub>0</sub></sup></sup> for a non-effective &epsilon;<sub>0</sub> &gt; 0. The bound extends to syntactic (1,+k) parity branching programs with k &le; n<sup>&epsilon;<sub>1</sub></sup> and to a circuit version with bounded rereads and syntactic degree. The truth of the ports dichotomy of that paper is not assumed: H<sub>n</sub> bundles two functions by a selector bit, one hard in each case. The results are corollaries and lateral extensions of OpenAI's theorems obtained with elementary lemmas, which are proved in full; those that do not depend on OpenAI's paper are machine-checked in Lean 4. Nothing is claimed for general Boolean circuits, semantic read-once programs or read-k programs with k &ge; 2, and this is not a solution of Jukna's Research Problem 16.14. Research note; not peer-reviewed.</p>",
+  "creators": [{"name": "Obuchi, Yuki"}],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "keywords": ["parity branching programs", "read-once branching programs", "syntactic multilinearity", "Hamiltonian cycle", "circuit lower bounds", "Lean 4"],
+  "related_identifiers": [
+    {"identifier": "https://github.com/openai/math", "relation": "cites", "scheme": "url", "resource_type": "publication-preprint"},
+    {"identifier": "arXiv:2607.05944", "relation": "cites", "scheme": "arxiv", "resource_type": "publication-preprint"},
+    {"identifier": "https://github.com/ObuchiYuki/syntactic-parity-bp-lower-bounds", "relation": "isSupplementedBy", "scheme": "url", "resource_type": "software"}
+  ],
+  "references": [
+    "OpenAI (2026). Circuit lower bounds for Hamiltonian cycle and the permanent. OpenAI Math Release preprint, 2026-11-24. https://github.com/openai/math",
+    "Volk (2026). arXiv:2607.05944",
+    "Jukna, S. (2012). Boolean Function Complexity: Advances and Frontiers. Springer."
+  ],
+  "version": "1.0.0"
+}

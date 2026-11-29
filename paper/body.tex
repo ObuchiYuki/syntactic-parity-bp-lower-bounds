@@ -1,0 +1,840 @@
+\paragraph{Status of this text.} The English text of this note was checked once, adversarially, by a model of the same family as the model that wrote it. The underlying arguments were checked earlier, in their original form, by same-family and cross-family model checks, as recorded in \texttt{STATEMENTS.md}. No human has reviewed any of it.
+
+\medskip
+Everything here is a consequence of statements in
+\begin{quote}
+\cite{HC} OpenAI, ``Circuit lower bounds for Hamiltonian cycle and the permanent'' (public release of 2026-11-24),
+\end{quote}
+combined with elementary lemmas that are proved in full below (they are standard or minor variants of standard arguments; attributions are given where we know them). We assume that \cite{HC} is correct and use its statements as premises, cited by number. The results are corollaries and lateral extensions of \cite{HC}; we do not present them as new theorems in their own right. Which statements of \cite{HC} each result depends on is stated at each result, and collected in Section~\ref{sec:premises} and in \texttt{STATEMENTS.md}.
+
+\paragraph{Conventions.} $\log$ is the natural logarithm, $\log_2$ the binary one. $[n]=\{1,\dots,n\}$. All constants called $c, c', C, C_0,\dots$ are positive; ``absolute'' means independent of every parameter. Statements of \cite{HC} are restated in our notation (not verbatim) with the number under which they appear in \cite{HC}; a reader should compare with the original.
+
+\setcounter{section}{-1}
+\section{Models and definitions}\label{sec:models}
+
+\subsection{Boolean functions, multilinear representation, tensors, cuts}
+
+Let $f:\{0,1\}^n\to\{0,1\}$ and let $F$ be a field. The \emph{multilinear representation} of $f$ over $F$ is the unique polynomial $p_f\in F[x_1,\dots,x_n]$ of degree at most $1$ in each variable with $p_f(a)=f(a)$ for all $a\in\{0,1\}^n$. (Uniqueness: the $2^n$ multilinear monomials are a basis of the space of functions $\{0,1\}^n\to F$.) Its coefficients are given by M\"obius inversion,
+\begin{equation}\tag{0.1}
+\text{coefficient of } x^S=\sum_{T\subseteq S}(-1)^{|S\setminus T|}f(1_T),
+\end{equation}
+where $1_T$ is the indicator vector of $T$. Over a field of characteristic $2$ the signs disappear, and $p_f$ is the image of the algebraic normal form of $f$ under $\F_2\to F$.
+
+The \emph{truth table} of $f$ over $F$ is the tensor $T_f\in(F^2)^{\otimes n}$ with entries $T_f(a)=f(a)$. A \emph{cut} is a partition $[n]=A\sqcup B$ with $A,B$ nonempty. The \emph{rank} of a tensor $T\in(F^2)^{\otimes n}$ on the cut $(A,B)$ is the rank of the $2^{|A|}\times2^{|B|}$ matrix obtained by flattening; equivalently, the least $r$ such that $T=\sum_{i\le r}g_i(x_A)h_i(x_B)$. The rank of a $0/1$ matrix does not change under field extension, and for a $0/1$ matrix the rank over $\F_2$ equals the rank over every field of characteristic $2$.
+
+A cut is \emph{balanced} if $|A|\ge n/3$ and $|B|\ge n/3$.
+
+\begin{dfn}{Definition 0.1}[sums over varying cuts]
+For a family $\Xi$ of cuts of $[n]$ and integers $L,R\ge1$, let $\Sigma_F(\Xi;L,R)$ be the set of tensors over $F$ of the form $T_1+\dots+T_L$, where each $T_\lambda$ has rank at most $R$ on some cut $(A_\lambda,B_\lambda)\in\Xi$ (the cut may depend on $\lambda$). For a field $F$ of characteristic $p$ we write $\cl\Sigma_F(\Xi;L,R)$ for the Zariski closure of $\Sigma_{\bar F}(\Xi;L,R)$ inside $(\bar F^2)^{\otimes n}$, where $\bar F$ is an algebraic closure of $F$. We say that a $0/1$ tensor ``is not in $\Sigma(\Xi;L,R)$, even after closure, over any field of characteristic $2$'' if it lies in $\cl\Sigma_F(\Xi;L,R)$ for no field $F$ of characteristic $2$. Since $\Sigma_F\subseteq\Sigma_{\bar F}\subseteq\cl\Sigma_F$, this excludes in particular every exact decomposition over $F$.
+\end{dfn}
+
+\subsection{Parity branching programs}
+
+\begin{dfn}{Definition 0.2}[parity branching program]
+A parity branching program $G$ on variables $x_1,\dots,x_n$ is a finite directed acyclic multigraph with two distinguished vertices $s$ (source) and $t$ (sink), in which every edge carries a label from $\{0,1,x_1,\dots,x_n,\neg x_1,\dots,\neg x_n\}$. An input $a\in\{0,1\}^n$ is \emph{consistent} with an $s\to t$ path if every label on the path evaluates to $1$ at $a$. The program computes the function $f_G(a)=(\text{number of } s\to t \text{ paths consistent with } a)\bmod 2$. Its \emph{edge size} $S$ is the number of edges and its \emph{vertex size} $V$ the number of vertices. Edges labeled $x_i$ or $\neg x_i$ are called labeled (or literal) edges and are said to \emph{read} $x_i$.
+\end{dfn}
+
+\begin{dfn}{Definition 0.3}[syntactic read-once; this is Definition 1.1 of Volk, arXiv:2607.05944~\cite{Volk}]
+$G$ is a \emph{syntactic read-once parity branching program} (syntactic $\BPone$) if on every directed $s\to t$ path of $G$, including the paths that are consistent with no input, every variable is read at most once ($x_i$ and $\neg x_i$ both count as reading $x_i$). Size is the number of edges.
+\end{dfn}
+
+The word ``syntactic'' refers to the quantification over all paths. The weaker ``semantic'' condition (only paths consistent with some input) defines a different model for which none of the results below is claimed, and for which the proofs fail; see Section~\ref{sec:scope}.
+
+\begin{dfn}{Definition 0.4}[syntactic $(1,+k)$]
+Let $k\ge0$. $G$ is a \emph{syntactic $(1,+k)$ parity branching program} if on every directed $s\to t$ path of $G$, including inconsistent ones, at most $k$ variables are read two or more times (in either polarity; a reread variable may be read any number of times). $k=0$ is Definition~0.3. Size is measured by the number $V$ of vertices. (The name $(1,+k)$ is borrowed from the classical model for deterministic programs. We did not compare definitions with that literature; in particular the classical restriction may be imposed on computation paths only, whereas ours is imposed on all paths and is therefore the more restrictive one.)
+\end{dfn}
+
+\begin{rem}{Remark 0.5}[edges versus vertices]
+If two parallel edges $u\to v$ carry the same label, deleting both changes neither $f_G$ (the paths through them cancel in pairs) nor any of the syntactic conditions (the set of paths shrinks). Hence one may assume $S\le(2n+2)V(V-1)/2<(2n+2)V^2$. Conversely $V\le S+1$ after discarding vertices not on any $s\to t$ path.
+\end{rem}
+
+\subsection{Arithmetic circuits, syntactic multilinearity, ABPs, \texorpdfstring{$\{\oplus,\wedge\}$}{\{+,AND\}}-circuits}
+
+\begin{dfn}{Definition 0.6}[arithmetic circuit]
+An arithmetic circuit over a field $F$ is a directed acyclic graph whose sources are inputs (a variable $x_i$ or a constant of $F$; inputs are free) and whose other nodes are gates of fan-in $2$ labeled $+$, $-$ or $\times$, with one node designated as output. Its size $s$ is the number of gates. It computes a formal polynomial in $F[x_1,\dots,x_n]$ at each node. This is the counting used by \cite[Section~1]{HC}.
+\end{dfn}
+
+\begin{dfn}{Definition 0.7}[syntactically multilinear circuit]
+For a node $u$ let $X_u\subseteq[n]$ be the set of variables from which $u$ is reachable ($X_u=\{i\}$ for the input $x_i$, $\emptyset$ for a constant, $X_a\cup X_b$ for a gate with children $a,b$). The circuit is \emph{syntactically multilinear} if $X_a\cap X_b=\emptyset$ at every multiplication gate $u=a\times b$. Such a circuit computes a multilinear polynomial at every node. Consequently its output agrees with a Boolean function $f$ on $\{0,1\}^n$ if and only if its output is the multilinear representation $p_f$.
+\end{dfn}
+
+\begin{dfn}{Definition 0.8}[syntactically multilinear ABP over $\F_2$; Definition 2.1 of Volk, loc.\ cit., restated]
+A directed acyclic multigraph with source $s$, sink $t$, edge labels in $\{0,1,x_i,1+x_i\}$, such that on every $s\to t$ path every variable occurs in at most one label. It computes the polynomial $\sum_{\text{paths}}\prod_{\text{edges}}\text{labels}\in\F_2[x]$. Size is the number of edges. Replacing $1+x_i$ by $\neg x_i$ gives a bijection with syntactic $\BPone$'s that preserves the number of edges; the ABP computes $p_f$ if and only if the corresponding program computes $f$ (Lemma ALG in Section~\ref{sec:alg}).
+\end{dfn}
+
+\begin{dfn}{Definition 0.9}[$\{\oplus,\wedge\}$-circuits, parse trees]
+A $\{\oplus,\wedge\}$-circuit $\Phi$ is a directed acyclic graph whose inputs are literals $x_i$, $1+x_i$ and constants $0,1$ (free), and whose gates have fan-in $2$, with ordered children, and are labeled $\oplus$ (addition in $\F_2$) or $\wedge$ (multiplication in $\F_2$). Size $s$ is the number of gates. A \emph{parse tree} $\Theta$ of the output is a finite rooted tree whose nodes are labeled by nodes of $\Phi$, obtained as follows: the root is labeled by the output; a tree node labeled by a $\oplus$ gate has exactly one child, labeled by one of the two children of the gate (which one is part of $\Theta$); a tree node labeled by a $\wedge$ gate has two children, labeled by the two children of the gate; a tree node labeled by an input is a leaf. Let $m(\Theta)$ be the product of the labels of the leaves of $\Theta$, as a function on $\{0,1\}^n$. By distributivity the function computed by $\Phi$ is $f_\Phi=\sum_\Theta m(\Theta)$ over $\F_2$, the sum over all parse trees of the output, and the same identity holds for formal polynomials. The number of literal leaves of $\Theta$ is denoted $\#\Theta$ (constant leaves are not counted). For a tree node $u$, $\Theta_u$ denotes the subtree below $u$ (including $u$).
+\end{dfn}
+
+\begin{dfn}{Definition 0.10}[three syntactic conditions on a $\{\oplus,\wedge\}$-circuit]\leavevmode
+\begin{itemize}
+\item[$(R_k)$] ``at most $k$ rereads per parse tree'': in every parse tree of the output, at most $k$ variables occur at two or more literal leaves (in either polarity).
+\item[$(C_k)$] ``at most $k$ shared variables at every tree cut'': for every parse tree $\Theta$ of the output and every node $u$ of $\Theta$, at most $k$ variables occur both at a literal leaf of $\Theta_u$ and at a literal leaf of $\Theta$ outside $\Theta_u$.
+\item[--] \emph{syntactic degree at most $\Lambda$}: every parse tree of the output has at most $\Lambda$ literal leaves. Equivalently $\operatorname{fdeg}(\text{output})\le\Lambda$, where $\operatorname{fdeg}$ is defined on the part of $\Phi$ reachable from the output by $\operatorname{fdeg}(\text{literal})=1$, $\operatorname{fdeg}(\text{constant})=0$, $\operatorname{fdeg}(a\oplus b)=\max(\operatorname{fdeg}a,\operatorname{fdeg}b)$, $\operatorname{fdeg}(a\wedge b)=\operatorname{fdeg}a+\operatorname{fdeg}b$.
+\end{itemize}
+\end{dfn}
+
+$(R_k)$ implies $(C_k)$: a variable occurring inside and outside $\Theta_u$ occurs at least twice in $\Theta$. $(R_0)$ says that every parse tree reads every variable at most once; for circuits all of whose gates are reachable from the output this is the same as syntactic multilinearity over $\F_2$ with literal inputs (a ``$\oplus$ and decomposable $\wedge$'' circuit, decomposable in the syntactic sense).
+
+\paragraph{Warning.} The syntactic degree is not the degree of the output polynomial after cancellation. All statements below that carry a degree hypothesis use the syntactic degree of Definition~0.10; with the degree of the output polynomial instead, the statements are not proved and the proof breaks (Remark~13.6).
+
+\subsection{Ports and degree-component border size (from \texorpdfstring{\cite{HC}}{[HC]})}
+
+\paragraph{Ports.} \cite[Section~2.2, last paragraph]{HC} defines: a class of metric spaces \emph{admits ports} if there are regular multigraphs of one fixed positive degree and unbounded orders that satisfy a uniform Poincar\'e inequality for squared distances in all spaces of the class (symmetric nonnegative integral arc counts with the given row sum are allowed, including diagonal entries). In the notation of \cite[Section~6]{HC}: for a placement of the vertices of a regular multigraph $G$ in a space, let $V$ be the mean squared distance of two independent uniform vertices and $E_G$ the mean squared distance along a uniform directed arc; the class has ports if for some family of graphs of fixed degree and unbounded order there is a common constant $C$ with $V\le C\cdot E_G$ for every placement in every space of the class. $X_\chi$ denotes the class of Hadamard spaces admitting spectral prices over a field of characteristic $\chi$; ``the characteristic $\chi$ has ports'' means that $X_\chi$ admits ports, and \cite{HC} states that this is exactly port admission by $\chi$ in the sense of its reference [44, Definition 11.1].
+
+We write $\ports$ for the proposition ``characteristic $2$ has ports'' and $\nports$ for its negation. $\ports$ is a single mathematical proposition not depending on any parameter; whether it is true is not known to us and is not decided in \cite{HC} or here.
+
+\paragraph{Degree-component border size.} \cite[Section~1]{HC}: for a form $f$ of degree $D$ over $F$, $L^{[D]}_F(f)$ is the least $s$ such that $f$ lies in the Zariski closure, over $F$, of the set of degree-$D$ homogeneous components of outputs of circuits (Definition~0.6) with at most $s$ gates. Intermediate polynomials and the other homogeneous components of the output are arbitrary. We only ever use the trivial direction: if some circuit over $F$ with at most $s$ gates has an output whose degree-$D$ component equals $f$ exactly, then $L^{[D]}_F(f)\le s$ (a set is contained in its closure, whichever way the closure is read over a finite field).
+
+\subsection{The functions}\label{sec:functions}
+
+\paragraph{$\HC_N$.} The Hamiltonian cycle polynomial $\HC_N=\sum_\pi\prod_{i=1}^N X_{i,\pi(i)}$, the sum over the permutations $\pi$ of $[N]$ consisting of a single $N$-cycle \cite[Section~1]{HC}. For $N\ge2$ such $\pi$ has no fixed point, so $\HC_N$ involves only the $N(N-1)$ off-diagonal variables $X_{i,j}$, $i\ne j$.
+
+\paragraph{$\ExactHC_N$.} Input: the $N(N-1)$ bits $x_{i,j}$ ($i\ne j$), read as the edge set of a directed graph on $[N]$. $\ExactHC_N(x)=1$ if and only if the edge set $\{(i,j):x_{i,j}=1\}$ is exactly the edge set of one directed Hamiltonian cycle (that is, equals $\{(i,\pi(i))\}$ for an $N$-cycle $\pi$).
+
+\paragraph{$E_N$ ($N$ even).} Put $r=\lceil\log_2(N/2)\rceil$. There are $N$ slots; slot $j$ carries an occupancy bit $v_j\in\{0,1\}$ and an index $k_j\in\{0,\dots,2^r-1\}$ written with $r$ bits $k_{j,0},\dots,k_{j,r-1}$ ($k_j=\sum_u k_{j,u}2^u$). Input length $N(1+r)$. $E_N(v,k)=1$ if and only if
+\begin{itemize}
+\item[(E1)] exactly $N/2$ slots are occupied ($v_j=1$),
+\item[(E2)] the map $j\mapsto k_j$ restricted to the occupied slots is a bijection onto $\{0,\dots,N/2-1\}$, and
+\item[(E3)] $k_j=0$ for every unoccupied slot.
+\end{itemize}
+In particular $E_N=0$ whenever some $k_j\ge N/2$.
+
+\paragraph{$g_N$ ($N$ even, $N\ge4$).} Put $\rho=20\lceil\log_2N\rceil$ and $r$ as above. Slot $j$ carries $\rho$ occupancy bits $v_j^{(1)},\dots,v_j^{(\rho)}$ and $r$ index bits. Input length $n(N)=N(\rho+r)=\Theta(N\log N)$.
+\[
+g_N(v^{(1)},\dots,v^{(\rho)},k)=E_N(v^{(1)}\oplus\dots\oplus v^{(\rho)},k)\quad\text{(the XOR taken slotwise).}
+\]
+
+\paragraph{$H_n$.} For $n<165$, $H_n\equiv0$. For $n\ge165$ write the input as $(b,z)$ with $b\in\{0,1\}$, $z\in\{0,1\}^\ell$, $\ell=n-1$. Let
+\begin{align*}
+N&=N(\ell)=\max\{N:N(N-1)\le\ell\},\\
+N'&=N'(\ell)=\max\{N'\text{ even}:n(N')\le\ell\},\qquad n(N')=N'(20\lceil\log_2N'\rceil+\lceil\log_2(N'/2)\rceil)
+\end{align*}
+($n(4)=164$, so $N'\ge4$ and $N\ge13$). Then
+\begin{align*}
+H_n(b,z)&=\ExactHC_N(\text{first } N(N-1) \text{ bits of } z) &&\text{if } b=1,\\
+H_n(b,z)&=g_{N'}(\text{first } n(N') \text{ bits of } z) &&\text{if } b=0.
+\end{align*}
+The remaining bits of $z$ are ignored. The definition does not mention ports.
+
+$H_n$ bundles two different functions by a selector bit. The two halves play different roles in the proofs: the lower bound is obtained from the half $b=1$ if $\ports$ holds and from the half $b=0$ if it fails. No lower bound for $\ExactHC_N$ is derived under $\nports$ beyond Remark~9.5, and none for $g_N$ under $\ports$.
+
+\begin{thm}{Lemma 0.11}
+The family $(H_n)$ is computable in polynomial time (indeed in logarithmic space).
+\end{thm}
+\begin{proof}
+$N$ and $N'$ are computable from $n$ by search over integers at most $n$. $\ExactHC_N$: check that every vertex has out-degree $1$ and in-degree $1$ in the input graph, then follow the unique out-edges from vertex $1$ for $N$ steps and check that vertex $1$ is reached again for the first time after exactly $N$ steps. $g_{N'}$: compute the $N'$ slotwise XORs; check (E1) by counting; check (E3) slot by slot; check (E2) by verifying, for each $e\in\{0,\dots,N'/2-1\}$, that exactly one occupied slot has index $e$ (given (E1) this is equivalent to the bijection). Each step uses counters of $O(\log n)$ bits.
+\end{proof}
+
+\begin{rem}{Remark 0.12}[circuit size; not used in the theorems]
+$E_N$ and $g_N$ have Boolean circuits of size $O(n\log^2n)$ in their input length $n$: after the XORs, sort the $N$ keys (occupied slots by index, unoccupied last) with a sorting network of $O(N\log^2N)$ comparators on $O(\log N)$-bit keys and compare with the target sequence. So the functions for which exponential-type bounds are derived on the $\nports$ side are easy for general circuits.
+\end{rem}
+
+\section{Premises from \texorpdfstring{\cite{HC}}{[HC]}}\label{sec:premises}
+
+All statements in this section are statements of \cite{HC}, restated. We use them as premises. We did not verify their proofs, with the exception recorded in~\ref{sec:checked}.
+
+\subsection{Premise P1 (the ports side)}
+
+P1 $=$ \cite[Theorem~12.2]{HC}, the part about $\HC_N$. If the characteristic $\chi$ admits ports, there is $\varepsilon=\varepsilon(\chi)>0$ such that, over every field $F$ of characteristic $\chi$ and for all sufficiently large $N$,
+\[
+L^{[N]}_F(\HC_N)>2^{N^\varepsilon}.
+\]
+The case $\chi=2$ is included (the restriction $\chi\ne2$ in that theorem concerns only the permanent). We use P1 over $F=\F_2$ only. Extending the statements below that rest on P1 from $\F_2$ to every field of characteristic $2$ with a common threshold would need the threshold ``for all sufficiently large $N$'' in \cite[Theorem~12.2]{HC} to be uniform over the fields of that characteristic, which its wording does not state.
+
+The proof of Theorem~12.2 occupies Part~II of \cite{HC}. It was not read by any of our checkers. It is used as a premise.
+
+For Remark~9.5 only we also quote \cite[Theorem~1.1]{HC}: there is an absolute $c>0$ such that for every characteristic $\chi$ there is $N_0(\chi)$ with $L^{[N]}_F(\HC_N)\ge\exp(c(\log N)^2/(\log\log N)^2)$ over every field $F$ of characteristic $\chi$ and all $N\ge N_0(\chi)$. This statement has no hypothesis on ports.
+
+\subsection{Premises P2 (the no-ports side)}
+
+Throughout, $K$ is an uncountable algebraically closed field, and prices are in natural logarithms as in \cite[Part~I]{HC}.
+
+\begin{itemize}
+\item[(H1)] Prices \cite[Sections~2.1--2.2, Lemma~2.1]{HC}. A spectral space assigns to every nonzero tensor $T$ over $K$ with its legs placed at sites $x=(x_i)$ a price $H(T;x)\ge0$, monotone under local linear maps at the sites (restriction), with a metric $d$ on sites such that: a tensor that is a restriction of the two-site diagonal of size $R$ between sites $a$ and $b$ has price at most $d(a,b)\log R$, and a nonzero tensor supported at one site has price $0$. Moreover (Lemma~2.1, (2.2)) $H(\sum_{j\le L}T_j)\le\max_jH(T_j)+\delta(A)\log L$ for tensors of the same format with sites in $A$, where $\delta(A)$ is the diagonal rate of $A$; and at a fixed placement and format the sublevel sets of the price are Zariski closed.
+\item[(H2)] The class without ports \cite[Section~2.3 and Theorem~6.1]{HC}. If $\chi$ has no ports, there is a nonempty subclass $\mathcal M$ of $X_\chi$ which still has no ports and is closed under finite $\ell_2$ products, positive rescaling, closed convex subspaces and pointed ultralimits. For $Y\in\mathcal M$, the product $Y\times\ell_2$ carries spectral prices over an uncountable algebraically closed field $K$ of characteristic $\chi$, and a configuration in $Y$ can be placed at Hilbert coordinate zero. If $Y$ is a metric cone, the prices can be chosen positively homogeneous under the dilations of the cone.
+\item[(H3)] \cite[Lemma~2.2]{HC}. If $A$ consists of $n\ge2$ sites in a ball of radius $r$ of a geodesic space $Y$, placed in $Y\times\ell_2$ at Hilbert coordinate zero, then $\delta(A)\le Cr\sqrt{\log n}$.
+\item[(H4)] \cite[Theorem~7.1]{HC}, with $\mathcal M$ as in (H2). A \emph{balanced layout} on $[n]$ is a map $b:[n]\to\{0,1\}$ taking each value at least $n/4$ times. For every list $b_1,\dots,b_L$ of balanced layouts on $[n]$ ($n\ge2$, $m=\log_2n$) there are a Hadamard metric cone $Y$ in $\mathcal M$, unit points $x_1,\dots,x_n\in Y$ with Cartan barycenter at the tip $0$, and points $Z_{\ell,0},Z_{\ell,1}\in Y$ for each $\ell\le L$ with
+\[
+d(Z_{\ell,0},Z_{\ell,1})\le1,\qquad\|Z_{\ell,v}\|\le C_7\sqrt{m+\log_2L},\qquad\sum_{i=1}^n\langle x_i,Z_{\ell,b_\ell(i)}\rangle\ge c_7n/\sqrt m.
+\]
+Here $\|z\|=d(0,z)$ and $\langle x,z\rangle=(\|x\|^2+\|z\|^2-d(x,z)^2)/2$, which satisfies $\langle x,tz\rangle=t\langle x,z\rangle$ for $t\ge0$. The constants are absolute.
+\item[(H5)] Exterior tensors \cite[Section~8]{HC}. For a $b\times N$ matrix $C$ over $K$ let $\Omega_1(C)$ be the tensor on $N$ two-dimensional legs (states ``empty'', ``occupied'') whose entry at the occupied set $I$ is $\det C_I$ if $|I|=b$ and $0$ otherwise; $\Omega_\ell(C)$ is the corresponding form for $\ell$ copies and $\Omega_{\ell,p}$ its sector with exterior degree $p_i$ at leg $i$. For sites $y=(y_i)$ and biases $\theta=(\theta_i)$,
+\[
+\lambda(C;y,\theta)=\sup_{\ell\ge1}\frac1\ell\max_p\Bigl\{H(\Omega_{\ell,p};y)+\sum_i\theta_ip_i\Bigr\}\qquad\text{\cite[(8.1)]{HC}}.
+\]
+With $A(r,t)=r\log(1+e^{t/r})$ one has the star bound $\lambda(C;y,\theta)\le\sum_iA(\|y_i\|,\theta_i)$. A Vandermonde matrix has columns $(1,t_i,\dots,t_i^{b-1})^T$ with distinct $t_i\in K$.
+\item[(H6)] Flags \cite[Section~9.3, Proposition~9.3; Section~9.4, Lemma~9.4]{HC}. Finite flags, with $\langle F,G\rangle=E[FG]$, $\|F\|^2=E[F^2]$, $d(F,G)^2=E[(F-G)^2]$ computed in pair laws, form after identification a CAT(0) space whose completion $\mathbb F$ is Hadamard; positive dilation is a homothety; the pairing is homogeneous and, for fixed $Q$, $\|Q\|$-Lipschitz, and extends to $\mathbb F$. Lemma~9.4 (insertion along a curve) holds over an infinite field $K$, for arbitrary events $H_1,\dots,H_N$ and an arbitrary insertion order, and one tuple of Vandermonde nodes can meet finitely many of its tests simultaneously.
+\item[(H7)] \cite[Section~10.1, (10.1); Section~10.2, (10.2)]{HC}. The exterior value is recovered from threshold ranks by the integral formula (10.1). For a site $y$ of a cone with homogeneous prices the site flag $F(y)$ has a logistic law of scale $\|y\|$ and mean zero. If $y_1,\dots,y_N$ have barycenter at the tip, then
+\begin{equation}\tag{10.2}
+\sum_{i=1}^N\langle Q,F(y_i)\rangle\le0\quad\text{for every flag } Q.
+\end{equation}
+\item[(H8)] \cite[Section~10.3]{HC}: the proof of \cite[Theorem~8.1]{HC}. This is used as an argument, not only as a statement; see~\ref{sec:checked} and Section~\ref{sec:Q1}.
+\item[(H9)] \cite[Lemma~11.1]{HC} (weighted prices). Fix a placement $x$ of the legs and real weights $t_i(v)$ for the basis letters $v$ of each leg $i$; $B_x$ denotes the weighted price \cite[(11.1)]{HC}, which is the supremum over $\ell\ge1$ of $(1/\ell)\max_a(H([A^{\otimes\ell}]_a;x)+\sum_ia_i)$ over weight sectors. Then: $B_x$ has Zariski-closed sublevel sets; it is monotone under legwise linear maps preserving weight spaces; for tensors $A_1,\dots,A_L$ of the same weighted format,
+\begin{equation}\tag{11.2}
+B_x\Bigl(\sum_jA_j\Bigr)\le\max_jB_x(A_j)+D_x\log L,\qquad D_x=\delta(\{x_1,\dots,x_d\});
+\end{equation}
+and if $H(A;y)\le Q$ and $r_i=d(y_i,x_i)>0$, then
+\begin{equation}\tag{11.3}
+B_x(A)\le Q+\sum_ir_i\log\sum_{v\in V_i}\exp(t_i(v)/r_i),
+\end{equation}
+$V_i$ being any alphabet supporting $A$ on leg $i$.
+\item[(H10)] \cite[proof of Theorem~11.2, paragraph ``From exterior sectors to ordinary powers'']{HC}. The coefficients of $\Omega_{b\ell}(C)$ and of the $\ell$-th tensor power of $U=\Omega_b(C)$ agree up to signs of permutations, and in characteristic two all these signs equal one.
+\end{itemize}
+
+\subsection{What was and was not checked in \texorpdfstring{\cite{HC}}{[HC]}}\label{sec:checked}
+
+\begin{itemize}
+\item Used as statements only, proofs not read by any checker: Theorem~12.2 (and Part~II), Theorem~1.1, Theorem~6.1, Lemma~7.2 (on which Theorem~7.1 rests; Sections~7.1--7.3 were read through by one checker but not verified).
+\item Read line by line by our checkers because our Lemma~Q1 modifies it: Section~10.3 (H8), together with the parts of Sections~9.3, 9.4, 10.1, 10.2 it calls. Likewise the paragraph (H10) and the proof of Lemma~11.1 were read for the specialization used in Section~\ref{sec:B}. ``Read'' means that no error was found by two same-family checks and one cross-family check; it is not an independent verification of \cite{HC}.
+\item Proposition~9.2 and Lemma~9.1 of \cite{HC} enter (H6)--(H8) and were taken as premises.
+\item Not from \cite{HC}: the variance inequality and the contraction property of barycenters in Hadamard spaces (standard; \cite[Section~6.1]{HC} cites its reference [54] for the latter, which we did not open), and the inequalities of Markov, Bernstein and Hoeffding.
+\end{itemize}
+\section{Lemma Q1 (one slot per site, random biases)}\label{sec:Q1}
+
+\cite[Theorem~8.1]{HC} gives, for $d$ unit sites with barycenter at the tip and $q$ column suppliers per site with equally spaced biases, a Vandermonde matrix whose exterior value is within $C_0M(1+N/q^2)\log N$ of the star bound ($N=dq$). For $q=1$ the error term is of order $MN\log N$, which is useless. Lemma~Q1 replaces the equally spaced biases at one site by independent random biases, one per site.
+
+\begin{thm}{Lemma Q1}
+Let $K$ be an infinite algebraically closed field (of any characteristic), and $Y$ a complete Hadamard cone with tip $0$ carrying positively homogeneous spectral prices over $K$. Let $N$ be even, $y_1,\dots,y_N\in Y$ unit points whose uniform Cartan barycenter is the tip, and $M\ge100\log N$. Let $\theta_1,\dots,\theta_N$ be independent and uniform on $[-M,M]$. Then with probability at least $3/4$ over $\theta$ there is an $(N/2)\times N$ Vandermonde matrix $C$ over $K$ with
+\[
+0\le\sum_{i=1}^NA(1,\theta_i)-\lambda(C;y,\theta)\le C_0M\log^2N,
+\]
+$C_0$ an absolute constant.
+\end{thm}
+
+The lemma must not be stated over finite fields: (H6) (Lemma~9.4) needs $K$ infinite, and (H5) is set over an algebraically closed field. No hypothesis on ports is used.
+
+\begin{proof}
+The left inequality is the star bound (H5). For the right one we follow \cite[Section~10.3]{HC} with $b=N/2$, slots $i=1,\dots,N$, slot $i$ at site $y_i$ with bias $\theta_i$.
+
+\emph{The line that is replaced.} In \cite[Section~10.3]{HC}, paragraph ``Centering the indicators'', the events $H_i(s)=\{F(y_i)>s-\theta_i\}$, the numbers $c_s=1/2-s/(2M)$ and the centered indicators $X_i(s)=1_{H_i(s)}-c_s$ are defined for $|s|\le M/2$, and the display (10.3) asserts: for a uniformly random slot $I$ and every fixed finite flag $Q$,
+\begin{equation}\tag*{\cite[(10.3)]{HC}}
+E_I\langle Q,X_I(s)\rangle\le\epsilon\|Q\|\quad\text{with }\epsilon=1/q+O(N^{-10}).
+\end{equation}
+The justification given there (from ``To see this'' to ``since each site occurs $q$ times'') first averages the centered indicator over a continuous uniform bias and then discretizes to the $q$ equally spaced biases of one site. We keep its first three sentences (the continuous average $\min\{1,\max\{0,c_s+f/(2M)\}\}-c_s$, its agreement with $f/(2M)$ on $|f|\le M/2$, and the $O(N^{-10})$ bound in $L^2$; they are used in Step~2 below) and replace the display (10.3), the remaining three sentences, and the final count ``$O(M(1+N/q^2)\log N)$'' by:
+\begin{equation}\tag{10.3$'$}
+\parbox{0.85\linewidth}{For the bias vector $\theta$ fixed below, for every $Q\in\mathbb F$ and every $s$ in the finite set $S_{\mathrm{grid}}=\{0\}\cup\{\pm M2^{-j}:1\le j\le\lceil\log_2N\rceil\}$: $E_I\langle Q,X_I(s)\rangle\le\epsilon\|Q\|$ with $\epsilon^2\le C_3(\log N)/N$.}
+\end{equation}
+Every other line of \cite[Section~10.3]{HC} is used unchanged, with $q$-dependence entering only through $\epsilon$. We first prove (10.3$'$), then go through the remaining lines to confirm that none of them uses the structure of the biases beyond $|\theta_i|\le M$.
+
+\emph{Step 1 (a deterministic bound by a barycenter).} Fix $\theta\in[-M,M]^N$ and $s$ with $|s|\le M/2$. Each $X_i(s)$ is a finite flag with two values $-c_s$ and $1-c_s$, $c_s\in[1/4,3/4]$, so $\|X_i(s)\|\le1$. Let $b=b_s(\theta)\in\mathbb F$ be the uniform Cartan barycenter of $X_1(s),\dots,X_N(s)$ in the Hadamard space $\mathbb F$ (H6). The variance inequality at the barycenter reads, for every $z\in\mathbb F$,
+\begin{equation}\tag{2.1}
+\frac1N\sum_id(z,X_i)^2\ge d(z,b)^2+\frac1N\sum_id(b,X_i)^2.
+\end{equation}
+By homogeneity of the pairing, $d(aQ,V)^2=a^2\|Q\|^2+\|V\|^2-2a\langle Q,V\rangle$ for $a>0$. Put $z=aQ$ in (2.1), cancel $a^2\|Q\|^2$, divide by $2a$ and let $a\to\infty$:
+\begin{equation}\tag{2.2}
+\frac1N\sum_i\langle Q,X_i(s)\rangle\le\langle Q,b\rangle\le\|Q\|\,\|b\|.
+\end{equation}
+(The last step is $\langle Q,b\rangle=(\|Q\|^2+\|b\|^2-d(Q,b)^2)/2$ with $d(Q,b)\ge|\|Q\|-\|b\||$.) So (10.3$'$) holds at this $s$ with $\epsilon=\|b_s(\theta)\|$. Putting $z=0$ (the zero flag) in (2.1) gives
+\begin{equation}\tag{2.3}
+\|b\|^2\le\frac1N\sum_i\langle b,X_i(s)\rangle,
+\end{equation}
+and in particular $\|b\|\le1$.
+
+\emph{Step 2 (the barycenter is small on average).} Now let $\theta$ be random as in the statement. In a Hadamard space the barycenters $b,b'$ of two $N$-tuples $(x_j),(x'_j)$ satisfy $d(b,b')\le(1/N)\sum_jd(x_j,x'_j)$ (a standard contraction property; \cite[Section~6.1]{HC} uses it in the same form). Let $b^{(i)}$ be the barycenter after replacing $\theta_i$ by an independent copy $\theta'_i$. Only $X_i$ changes, by at most $2$, so $d(b,b^{(i)})\le2/N$, and by the Lipschitz property of the pairing
+\begin{equation}\tag{2.4}
+\langle b,X_i(s)\rangle\le\langle b^{(i)},X_i(s)\rangle+2/N.
+\end{equation}
+$b^{(i)}$ is independent of $\theta_i$. For a fixed $Q$, the computation in the replaced paragraph of \cite{HC} --- for one site $y$ and a continuous uniform bias on $[-M,M]$, before the discretization to $q$ values --- gives: the average over the bias of the centered indicator, at a value $f$ of the flag $F(y)$, is $\min\{1,\max\{0,c_s+f/(2M)\}\}-c_s$, which equals $f/(2M)$ for $|f|\le M/2$, and by the unit logistic tails and $M\ge100\log N$ the discrepancy has $L^2$ norm $O(N^{-10})$. Hence, by Cauchy--Schwarz in the pair law of $Q$ and $F(y_i)$,
+\begin{equation}\tag{2.5}
+E_{\theta_i}\langle Q,X_i(s)\rangle=\langle Q,F(y_i)\rangle/(2M)+\delta_i(Q),\qquad|\delta_i(Q)|\le C_1N^{-10}\|Q\|.
+\end{equation}
+Both sides are Lipschitz in $Q$, so (2.5) extends from finite flags to $Q\in\mathbb F$. Apply it with $Q=b^{(i)}$ (conditioning on the other biases), then replace $b^{(i)}$ by $b$ at the cost $\|F(y_i)\|\cdot2/N=O(1/N)$ per term, and sum over $i$ using (10.2) for $Q=b$:
+\[
+\sum_iE\langle b^{(i)},X_i(s)\rangle\le\frac1{2M}E\sum_i\langle b,F(y_i)\rangle+O(1/M)+O(N^{-9})\le O(1/M)+O(N^{-9}).
+\]
+With (2.3) and (2.4),
+\begin{equation}\tag{2.6}
+E_\theta\|b_s(\theta)\|^2\le2/N+O(1/(MN))+O(N^{-10})\le C_2/N.
+\end{equation}
+(Measurability: $\theta_i\mapsto X_i(s)$ is continuous into $\mathbb F$, because two thresholds of the same site flag differ on an event of probability at most $|\theta_i-\theta'_i|/4$, and the barycenter is a Lipschitz function of the points.)
+
+\emph{Step 3 (all grid thresholds at once).} All points of $S_{\mathrm{grid}}$ satisfy $|s|\le M/2$ and $|S_{\mathrm{grid}}|=2\lceil\log_2N\rceil+1$. By (2.6) and Markov's inequality, with probability at least $3/4$ over $\theta$,
+\[
+\max_{s\in S_{\mathrm{grid}}}\|b_s(\theta)\|^2\le4C_2|S_{\mathrm{grid}}|/N\le C_3(\log N)/N.
+\]
+Fix such a $\theta$. By (2.2), (10.3$'$) holds.
+
+\emph{Step 4 (the remaining lines of \cite[Section~10.3]{HC}, with $\theta$ fixed).}
+\begin{itemize}
+\item The deficit identity $\sum_iA(1,\theta_i)-\lambda(C;y,\theta)=\int_0^\infty K_+(s)\,ds+\int_{-\infty}^0K_-(s)\,ds$ uses \cite[(10.1)]{HC} and that the sites are unit; the biases are arbitrary.
+\item ``A second moment for the insertion sum'': the exchange argument uses only that each centered indicator has norm at most one, that insertion is $1$-Lipschitz, and (10.3) in the form ``for all $Q$, $E_I\langle Q,X_I(s)\rangle\le\epsilon\|Q\|$''. With (10.3$'$) it gives $\max_{j\le N}a_j^2=O(N+N^2\epsilon^2)=O(N\log N)$ at every $s\in S_{\mathrm{grid}}$.
+\item ``One matrix for all thresholds'': Lemma~9.4 is applied to the events $H_i(s)$ in the order $\pi$ at the thresholds of $S_{\mathrm{grid}}$; it does not depend on how the events arise. The identity $S_N(s)=Z_N(s)+Nc_s$ is the definition of the centering and holds for arbitrary biases; so the errors at $s\ne0$ are bounded by $1+E_{\mathrm{flag}}(\operatorname{sgn}(s)Z_N(s)-N|s|/(2M))_+$, and $(x-v)_+\le x^2/(4v)$ gives $E_\pi K_\pm(s)\le1+O((1+N\epsilon^2)M/|s|)=1+O(M\log N/|s|)$.
+\item Integration: the interval from $0$ to the nearest grid point costs at most $M$; each of the $O(\log N)$ dyadic intervals up to $|s|=M/2$, and the interval $M/2\le|s|\le2M$, costs $O(M(1+N\epsilon^2))=O(M\log N)$ in expectation over $\pi$; the tails $|s|>2M$ cost $O(Ne^{-M})$ and use only $|\theta_i|\le M$.
+\end{itemize}
+Summing, the expected deficit over $\pi$ is $O(M\log^2N)$, and some order $\pi$ and its matrix $C_\pi$ attain at most the average.
+\end{proof}
+
+\begin{rem}{Remark 2.1}
+In \cite{HC} the same proof yields $O(M(1+N/q^2)\log N)$; Lemma~Q1 is the statement obtained from that proof when $\epsilon^2=O(\log N/N)$ is supplied by Steps~1--3 instead of $\epsilon=1/q+O(N^{-10})$. It relies on the correctness of the unchanged lines of \cite[Section~10.3]{HC}.
+\end{rem}
+
+\section{Proposition B}\label{sec:B}
+
+\paragraph{Slot cuts and bit cuts for $E_N$.} A \emph{slot cut} is a partition of the $N$ slots into two sets; it is \emph{quarter-balanced} if each side has at least $N/4$ slots. It induces a cut of the $N(1+r)$ input bits of $E_N$ in which all bits of a slot are on the same side. More generally, a bit cut of the input bits of $E_N$ is \emph{occupancy-quarter-balanced} if each side contains at least $N/4$ of the occupancy bits $v_1,\dots,v_N$ (the index bits may be distributed arbitrarily, also within a slot). Let $\Xi^{\mathrm{slot}}_N\subseteq\Xi^{\mathrm{occ}}_N$ denote these two families of cuts.
+
+\begin{thm}{Proposition B}
+Assume $\nports$. There is an absolute constant $c>0$ such that for all sufficiently large even $N$ the truth table of $E_N$ is not in $\Sigma(\Xi^{\mathrm{occ}}_N;L,R)$, even after closure, over any field of characteristic $2$, whenever
+\[
+\log_2L\le c\sqrt N/(\log N)^{5/4}\quad\text{and}\quad\log_2R\le cN/(\log N)^{3/2}.
+\]
+In particular the same holds for the smaller family $\Xi^{\mathrm{slot}}_N$.
+\end{thm}
+
+\paragraph{Premises:} (H1)--(H10), i.e.\ from \cite{HC}: Sections~2.1--2.3 (price axioms, the classes $X_\chi$, $Y\times\ell_2$, homogeneous prices on cones) with Lemmas~2.1 and~2.2; Theorem~6.1; Theorem~7.1; Section~8 (definition (8.1), star bound); Section~9.3 with Proposition~9.3; Section~9.4 with Lemma~9.4; (10.1); Section~10.2 with (10.2); the proof in Section~10.3 (through Lemma~Q1); Lemma~11.1; and, from the proof of Theorem~11.2, the paragraph ``From exterior sectors to ordinary powers'' at $b=1$, $q=1$. In addition two standard facts about Hadamard spaces that are not statements of \cite{HC}: the variance inequality at a barycenter, and that the barycenter of $N$ points moves by at most the mean displacement of the points.
+
+\begin{proof}
+Let $F$ have characteristic $2$, and suppose $E_N\in\cl\Sigma_F(\Xi^{\mathrm{occ}}_N;L,R)$ with $L,R$ in the stated range; we derive a contradiction for $N$ large.
+
+\emph{Step 0 (reductions).} (a) Field. Let $K$ be the uncountable algebraically closed field of characteristic $2$ over which (H2) provides the prices, and let $\Omega$ be an algebraically closed field containing both $\bar F$ and $K$. First, $E_N$ lies in the Zariski closure over $\Omega$ of $\Sigma_\Omega(\Xi^{\mathrm{occ}}_N;L,R)$: if a polynomial $P$ over $\Omega$ vanishes on $\Sigma_\Omega$, write $P=\sum_j\kappa_jP_j$ with $\kappa_j\in\Omega$ linearly independent over $\bar F$ and $P_j$ over $\bar F$; each $P_j$ vanishes on $\Sigma_{\bar F}\subseteq\Sigma_\Omega$, hence at $E_N$, hence so does $P$.
+
+(b) Fixing the list of cuts. For a list $\mathcal C=((A_1,B_1),\dots,(A_L,B_L))$ of cuts in $\Xi^{\mathrm{occ}}_N$ and a field $k$ let $S_{\mathcal C}(k)$ be the set of sums $T_1+\dots+T_L$ over $k$ with $T_\lambda$ of rank at most $R$ on $(A_\lambda,B_\lambda)$. There are finitely many lists, $\Sigma_\Omega=\bigcup_{\mathcal C}S_{\mathcal C}(\Omega)$, and closure commutes with finite unions. So $E_N\in\cl S_{\mathcal C}(\Omega)$ for one fixed list $\mathcal C$.
+
+(a$'$) From $\Omega$ to $K$. $S_{\mathcal C}(k)$ is the image of $k^m$ under a polynomial map $\varphi_{\mathcal C}$ with coefficients in $\F_2$ (write $T_\lambda=\sum_{i\le R}g_{\lambda,i}\otimes h_{\lambda,i}$). If a polynomial $P$ over $K$ vanishes on $S_{\mathcal C}(K)$, then $P\circ\varphi_{\mathcal C}$ vanishes on $K^m$, hence is the zero polynomial ($K$ is infinite), hence $P$ vanishes on $S_{\mathcal C}(\Omega)$ and at $E_N$. So $E_N\in\cl S_{\mathcal C}(K)$. From here on we work over $K$ and write $S_{\mathcal C}=S_{\mathcal C}(K)$. (An argument by ``passing to a subsequence'' would be wrong here: the closure is a Zariski closure.) All choices below depend only on $\mathcal C$.
+
+(c) Layouts. Each cut $(A_\lambda,B_\lambda)$ determines the layout $b_\lambda:[N]\to\{0,1\}$, $b_\lambda(j)=0$ iff the occupancy bit $v_j$ lies in $A_\lambda$. It is balanced in the sense of (H4). Let $b_1,\dots,b_{L'}$ ($L'\le L$) be the distinct layouts.
+
+\emph{Step 1 (placement).} By $\nports$ and (H2) there is a class $\mathcal M\subseteq X_2$ as in (H2). Apply (H4) with $n=N$, $m=\log_2N$ and the list $b_1,\dots,b_{L'}$: we get a cone $Y\in\mathcal M$, unit sites $x_1,\dots,x_N$ with barycenter at the tip, and $Z_{\ell,0},Z_{\ell,1}$ with $d(Z_{\ell,0},Z_{\ell,1})\le1$, $\|Z_{\ell,v}\|\le Z_{\max}:=C_7\sqrt{m+\log_2L}$ and $\sum_ia_{\ell,i}\ge c_7N/\sqrt m$, where $a_{\ell,i}:=\langle x_i,Z_{\ell,b_\ell(i)}\rangle$. Note $|a_{\ell,i}|\le Z_{\max}$. Work in $Y\times\ell_2$ with homogeneous prices over $K$ (H2), everything at Hilbert coordinate zero; this is a complete Hadamard cone, and the $x_i$ remain unit with barycenter at the tip.
+
+\emph{Step 2 (biases).} Let $M_0=100\log N$ and $\theta_1,\dots,\theta_N$ independent uniform on $[-M_0,M_0]$. Put
+\[
+f_i(r)=r\log(1+e^{-|\theta_i|/r}),\qquad w_i=f_i'(1)=\log(1+e^{-|\theta_i|})+|\theta_i|/(1+e^{|\theta_i|})\in(0,\log2].
+\]
+For $1/2\le r\le2$, $f_i$ is increasing and $|f_i'(r)|,|f_i''(r)|\le C_4e^{-|\theta_i|/4}$ (elementary; this is the estimate stated after \cite[(11.8)]{HC}). We have $\mu_w:=Ew_i=(1/M_0)\int_0^{M_0}(\log(1+e^{-z})+z/(1+e^z))\,dz$, so $c_5/M_0\le\mu_w\le\pi^2/(6M_0)$, and $Ew_i^2\le C_5/M_0$, $Ee^{-|\theta_i|/4}\le4/M_0$. We claim that with positive probability all of the following hold:
+\begin{itemize}
+\item[($\theta$1)] the conclusion of Lemma~Q1 for the sites $x_i$, with $M=M_0$;
+\item[($\theta$2)] $\sum_iw_ia_{\ell,i}\ge(c_5c_7/2)N/(M_0\sqrt m)$ for every $\ell\le L'$;
+\item[($\theta$3)] $\sum_ie^{-|\theta_i|/4}\le32N/M_0$.
+\end{itemize}
+($\theta$1) fails with probability at most $1/4$ and ($\theta$3) with probability at most $1/8$ (Markov). For ($\theta$2): $E\sum_iw_ia_{\ell,i}=\mu_w\sum_ia_{\ell,i}\ge c_5c_7N/(M_0\sqrt m)$. The variables $(w_i-\mu_w)a_{\ell,i}$ are independent, centered, bounded by $Z_{\max}$, with total variance at most $C_5NZ_{\max}^2/M_0$. By Bernstein's inequality and a union bound over $\ell\le L'\le L$, with probability at least $7/8$ all deviations are at most $C_6(Z_{\max}\sqrt{N(1+\log L)/M_0}+Z_{\max}(1+\log L))$. This is at most half of $c_5c_7N/(M_0\sqrt m)$ as soon as
+\[
+(m+\log_2L)(1+\log L)m^2\le c_8N,
+\]
+which holds for large $N$ when $\log_2L\le c\sqrt N/(\log N)^{5/4}$ (the left side is then $O(c^2N/\sqrt m)+O(m^{7/4}\sqrt N)$). The failure probabilities add up to at most $1/2$. Fix $\theta$ with ($\theta$1)--($\theta$3) and the Vandermonde matrix $C$ with nodes $\xi_1,\dots,\xi_N\in K$ given by ($\theta$1).
+
+\emph{Step 3 (the witness is a restriction of $E_N$).} Let $U=\Omega_1(C)$: the tensor on $N$ legs $K^2$ with entry $\det C_I$ at the occupied set $I$ if $|I|=N/2$ and $0$ otherwise. In characteristic $2$, $\det C_I=\sum_\sigma\prod_{j\in I}\xi_j^{\sigma(j)}$, the sum over the bijections $\sigma:I\to\{0,\dots,N/2-1\}$. Define the linear map $\Lambda$ from the truth-table space of $E_N$ to $(K^2)^{\otimes N}$ that contracts each index-bit leg $(j,u)$ with the functional $e_0\mapsto1$, $e_1\mapsto\xi_j^{2^u}$ and leaves the occupancy legs alone. Since $\prod_u(\xi_j^{2^u})^{k_{j,u}}=\xi_j^{k_j}$,
+\[
+\Lambda(E_N)(v)=\sum_kE_N(v,k)\prod_j\xi_j^{k_j}.
+\]
+By (E1)--(E3) the right side is $0$ unless $|v|=N/2$, and then the admissible $k$ are exactly those with $k_j=0$ on unoccupied slots and $k$ a bijection of the occupied slots onto $\{0,\dots,N/2-1\}$; so $\Lambda(E_N)=U$. (Conditions (E3) and ``$E_N=0$ if some $k_j\ge N/2$'' are what make this exact; they cannot be dropped.) Contracting a leg with a functional does not increase the rank on the induced cut of the remaining legs. Hence $\Lambda$ maps a tensor of rank at most $R$ on $(A_\lambda,B_\lambda)$ to a tensor on the $N$ occupancy legs of rank at most $R$ on the slot cut given by the layout $b_\lambda$, and $\Lambda(S_{\mathcal C})$ consists of sums $U_1+\dots+U_L$ with $U_\lambda$ of rank at most $R$ on the cut of its layout.
+
+\emph{Step 4 (lower bound for the weighted price of $U$).} Give the letter $v\in\{0,1\}$ of leg $i$ the weight $t_i(v)=\theta_iv-\max(\theta_i,0)$. Then $\sum_ve^{t_i(v)/r}=1+e^{-|\theta_i|/r}$, so $r\log\sum_ve^{t_i(v)/r}=f_i(r)$. By (H10) with one copy per batch, in characteristic $2$ the tensor $\Omega_\ell(C)$ equals $U^{\otimes\ell}$ (legs grouped by slot). The sector $\Omega_{\ell,p}$ is obtained from the weight sector of $U^{\otimes\ell}$ with weights $a_i=\theta_ip_i-\ell\max(\theta_i,0)$ by a further local projection onto the words with $p_i$ ones (if $\theta_i\ne0$ this projection is the identity on the sector), so $H([U^{\otimes\ell}]_a;x)\ge H(\Omega_{\ell,p};x)$. Taking the supremum over $\ell$ and $p$ in \cite[(8.1)]{HC} and in the definition of $B_x$:
+\begin{equation}\tag{3.1}
+\begin{split}
+B_x(U)&\ge\lambda(C;x,\theta)-\sum_i\max(\theta_i,0)\ge\sum_i\bigl(A(1,\theta_i)-\max(\theta_i,0)\bigr)-C_0M_0\log^2N\\
+&=\sum_if_i(1)-C_0M_0\log^2N,
+\end{split}
+\end{equation}
+using ($\theta$1) and $A(1,\theta)-\max(\theta,0)=\log(1+e^{-|\theta|})$. No sign correction term appears because the characteristic is $2$.
+
+\emph{Step 5 (upper bound for one term).} Let $U_\lambda\ne0$ have rank at most $R$ on the cut of layout $b_\ell$. Let $\tau>0$ with $\tau Z_{\max}\le1/3$ and place two suppliers at $y_v=\tau Z_{\ell,v}$, $v=0,1$. A rank factorization exhibits $U_\lambda$, with the legs of side $v$ placed at $y_v$, as a restriction of the two-site diagonal of size $R$, so by (H1) and homogeneity its price there is at most $d(y_0,y_1)\log R\le\tau\log R$. By \cite[(11.3)]{HC},
+\[
+B_x(U_\lambda)\le\tau\log R+\sum_if_i(r_i),\qquad r_i=d(x_i,\tau Z_{\ell,b_\ell(i)}).
+\]
+By the definition of the pairing and its homogeneity, $r_i^2=1-2\tau a_{\ell,i}+\tau^2\|Z_{\ell,b_\ell(i)}\|^2$, so $r_i\le1-\tau a_{\ell,i}+\tau^2Z_{\max}^2/2=:1+u_i$ with $-\tau Z_{\max}\le u_i\le2\tau Z_{\max}$, so $1+u_i\in[2/3,5/3]$, and $r_i\ge1-\tau Z_{\max}\ge2/3$. Since $f_i$ is increasing, Taylor's formula on $[1/2,2]$ gives
+\begin{align*}
+\sum_if_i(r_i)&\le\sum_if_i(1)-\tau\sum_iw_ia_{\ell,i}+(\tau^2Z_{\max}^2/2)\sum_iw_i+2\tau^2Z_{\max}^2\sum_iC_4e^{-|\theta_i|/4}\\
+&\le\sum_if_i(1)-\tau(c_5c_7/2)N/(M_0\sqrt m)+C_9\tau^2Z_{\max}^2N/M_0,
+\end{align*}
+by ($\theta$2), ($\theta$3) and $w_i\le C_4e^{-|\theta_i|/4}$. Choose $\tau=\eta/(\sqrt m(m+\log_2L))$ with a small absolute $\eta>0$. Then $\tau Z_{\max}\le\eta C_7\le1/3$, and the quadratic term is at most half of the linear one. Hence, for every term,
+\begin{equation}\tag{3.2}
+B_x(U_\lambda)\le\tau\log R+\sum_if_i(1)-S,\qquad S:=c_{10}\tau N/(M_0\sqrt m)=c_{10}\eta N/(M_0m(m+\log_2L)).
+\end{equation}
+
+\emph{Step 6 (sum, closure, comparison).} By \cite[(11.2)]{HC} and (H3) (the $N$ sites lie in the unit ball, so $D_x\le C_{11}\sqrt m$), every element of $\Lambda(S_{\mathcal C})$ has weighted price at most $\beta:=\tau\log R+\sum_if_i(1)-S+C_{11}\sqrt m\log L$. The sublevel set $\{B_x\le\beta\}$ is Zariski closed (H9) and $\Lambda$ is linear, so $\Lambda(\cl S_{\mathcal C})$ lies in it; in particular $B_x(U)\le\beta$. Comparing with (3.1):
+\[
+\tau\log R\ge S-C_{11}\sqrt m\log L-C_0M_0\log^2N.
+\]
+For $\log_2L\le c\sqrt N/(\log N)^{5/4}$ with $c$ small and $N$ large, both $C_{11}\sqrt m\log L$ and $C_0M_0\log^2N$ are at most $S/4$ (the first requires $\sqrt m\log L\cdot M_0m(m+\log_2L)\le c'N$, the second $M_0^2m(m+\log_2L)\log^2N\le c'N$). Therefore
+\[
+\log R\ge S/(2\tau)=c_{10}N/(2M_0\sqrt m)\ge c_{12}N/(\log N)^{3/2},
+\]
+which contradicts $\log_2R\le cN/(\log N)^{3/2}$ once $c$ is small enough.
+\end{proof}
+
+\begin{rem}{Remark 3.1}[where $\nports$ is used]
+Only in Step~1, through (H2) and (H4). Without it no placement with a simultaneous first-order saving for all cuts is available and the argument gives nothing.
+\end{rem}
+
+\begin{rem}{Remark 3.2}
+If the occupancy bits are concentrated on one side of a cut, Proposition~B says nothing about that cut.
+\end{rem}
+
+\section{Proposition B\texorpdfstring{$'$}{'}}\label{sec:Bp}
+
+\paragraph{Bit cuts for $g_N$.} Let $n=n(N)=N(\rho+r)$ be the input length of $g_N$ and $\Xi^{\mathrm{bal}}_n$ the family of all balanced cuts of the $n$ input bits (each side at least $n/3$ bits; slots may be split arbitrarily).
+
+\begin{thm}{Proposition B$'$}
+Assume $\nports$. There is an absolute constant $c>0$ such that for all sufficiently large even $N$, with $n=n(N)$, the truth table of $g_N$ is not in $\Sigma(\Xi^{\mathrm{bal}}_n;L,R)$, even after closure, over any field of characteristic $2$, whenever
+\[
+\log_2L\le c\sqrt n/(\log n)^{7/4}\quad\text{and}\quad\log_2R\le cn/(\log n)^{5/2}.
+\]
+\end{thm}
+
+\paragraph{Premises:} those of Proposition~B.
+
+\begin{proof}
+As in Step~0 of Proposition~B we may work over $K$ and fix one list $\mathcal C$ of $L$ cuts $(A_\lambda,B_\lambda)\in\Xi^{\mathrm{bal}}_n$ with $g_N\in\cl S_{\mathcal C}$. For each slot $j$ choose $c_j\in[\rho]$ independently and uniformly, and let $\Pi_c$ be the linear map that contracts every occupancy leg $(j,c')$ with $c'\ne c_j$ with the functional $e_0\mapsto1$, $e_1\mapsto0$ (substituting $0$). Then $\Pi_c(g_N)=E_N$, with $v_j:=v_j^{(c_j)}$, and $\Pi_c$ does not increase ranks on induced cuts.
+
+Fix $\lambda$ and let $\alpha_j$ be the number of occupancy bits of slot $j$ in $A_\lambda$. Since $|A_\lambda|\ge n/3$ and there are $Nr$ index bits, $\sum_j\alpha_j\ge n/3-Nr$, so the expected number of kept occupancy bits in $A_\lambda$ is $\sum_j\alpha_j/\rho\ge N/3-2Nr/(3\rho)\ge0.3N$, because $r\le\lceil\log_2N\rceil=\rho/20$. The same holds for $B_\lambda$. The kept bits fall into $A_\lambda$ independently, so by Hoeffding's inequality the probability that fewer than $N/4$ kept occupancy bits lie in $A_\lambda$, or fewer than $N/4$ in $B_\lambda$, is at most $2\exp(-N/200)$. If $\log_2L\le c\sqrt N/(\log N)^{5/4}$, then $2L\exp(-N/200)<1$ for large $N$, so some choice $c$ makes all $L$ induced cuts occupancy-quarter-balanced. For this $c$, $E_N=\Pi_c(g_N)\in\Pi_c(\cl S_{\mathcal C})\subseteq\cl\Pi_c(S_{\mathcal C})\subseteq\cl\Sigma_K(\Xi^{\mathrm{occ}}_N;L,R)$, which contradicts Proposition~B when $\log_2L\le c\sqrt N/(\log N)^{5/4}$ and $\log_2R\le cN/(\log N)^{3/2}$. Since $n=\Theta(N\log N)$, these ranges contain $\log_2L\le c'\sqrt n/(\log n)^{7/4}$, $\log_2R\le c'n/(\log n)^{5/2}$ for a smaller absolute $c'$.
+\end{proof}
+
+\begin{rem}{Remark 4.1}[other input lengths]
+For $n$ not of the form $n(N)$, pad $g_N$ with dummy bits; this is how $g_{N'}$ enters $H_n$.
+\end{rem}
+
+\section{From syntactic read-once parity programs to sums of rank-one terms}\label{sec:R1}
+
+\begin{thm}{Lemma R1}[elementary; no premise]
+Let $G$ be a syntactic $\BPone$ on the variable set $X=\{x_1,\dots,x_n\}$ with $S_E$ edges and $S_V$ vertices, computing $f$. Let $W\subseteq X$ and $1\le m\le|W|$. Then over $\F_2$
+\[
+f(x)=\sum_{\lambda=1}^Lg_\lambda(x_{A_\lambda})h_\lambda(x_{B_\lambda}),\qquad L\le\max(1,S_E),
+\]
+where for each $\lambda$, $A_\lambda\sqcup B_\lambda=X$ and $|A_\lambda\cap W|=m$. Moreover $f$ is also a sum of at most $\max(1,S_V^2/4)$ terms, each of rank at most $2$ on a cut $(A,B)$ of $X$ with $|A\cap W|=m$.
+In particular, with $W=X$ and $m=\lfloor n/2\rfloor$ ($n\ge4$) every cut has sides $\lfloor n/2\rfloor$ and $\lceil n/2\rceil$ and is balanced.
+\end{thm}
+
+\begin{proof}
+Delete all edges labeled $0$ and then all vertices that are not both reachable from $s$ and co-reachable to $t$, with their edges. The set of $s\to t$ paths consistent with any given input is unchanged, and the remaining $s\to t$ paths are among the original ones, so the program is still syntactic read-once. If $t$ was deleted, $f\equiv0$ and $L=0$. Otherwise every remaining vertex $w$ lies on an $s\to t$ path. For a remaining vertex $w$ let
+\begin{align*}
+V_{\mathrm{pre}}(w)&=\text{set of variables read on some } s\to w \text{ path},\\
+V_{\mathrm{post}}(w)&=\text{set of variables read on some } w\to t \text{ path},
+\end{align*}
+and for an edge $e$ let $\mathrm{var}(e)$ be the set (of size $\le1$) of variables it reads.
+
+(i) For every edge $e=(u\to v)$: $(V_{\mathrm{pre}}(u)\cup\mathrm{var}(e))\cap V_{\mathrm{post}}(v)=\emptyset$. Indeed, if $x_i$ is read on an $s\to u$ path and on a $v\to t$ path, concatenating them through $e$ gives an $s\to t$ path reading $x_i$ twice. If $x_i\in\mathrm{var}(e)$ is read on a $v\to t$ path, take any $s\to u$ path (it exists), then $e$, then that path. Both contradict Definition~0.3. Applying the first case with the trivial observation that a variable read both before and after a vertex $v$ is read twice on some $s\to t$ path, also $V_{\mathrm{pre}}(v)\cap V_{\mathrm{post}}(v)=\emptyset$. This is the only place where ``syntactic'' is used.
+
+(ii) $V_{\mathrm{pre}}(u)\cup\mathrm{var}(e)\subseteq V_{\mathrm{pre}}(v)$ for every edge $e=(u\to v)$. Hence $\varphi(w):=|V_{\mathrm{pre}}(w)\cap W|$ is non-decreasing along edges, and $\varphi(s)=0$ by acyclicity.
+
+\emph{Case 1: $\varphi(t)<m$.} Every variable read on an $s\to t$ path lies in $V_{\mathrm{pre}}(t)$, so $f$ depends only on $V_{\mathrm{pre}}(t)$. Enlarge $V_{\mathrm{pre}}(t)$ by $m-\varphi(t)$ elements of $W\setminus V_{\mathrm{pre}}(t)$ to a set $A$; then $f=f(x_A)\cdot1$ is one term with $|A\cap W|=m$.
+
+\emph{Case 2: $\varphi(t)\ge m$.} Let $U_<=\{w:\varphi(w)<m\}\ni s$ and $U_\ge=\{w:\varphi(w)\ge m\}\ni t$. By (ii) no edge goes from $U_\ge$ to $U_<$, so every $s\to t$ path uses exactly one edge of $E_{\mathrm{cut}}=\{e=(u\to v):u\in U_<,v\in U_\ge\}$. Classifying paths by this edge,
+\begin{equation}\tag{5.1}
+f(x)=\sum_{e=(u\to v)\in E_{\mathrm{cut}}}p_{s\to u}(x)\cdot\ell_e(x)\cdot p_{v\to t}(x)\pmod2,
+\end{equation}
+where $\ell_e\in\{1,x_i,1+x_i\}$ is the label, $p_{s\to u}(x)$ is the parity of the number of consistent $s\to u$ paths (a function of $V_{\mathrm{pre}}(u)$ only) and $p_{v\to t}$ likewise (a function of $V_{\mathrm{post}}(v)$ only). For $e\in E_{\mathrm{cut}}$ put $A_e=V_{\mathrm{pre}}(u)\cup\mathrm{var}(e)$ and $B_e=V_{\mathrm{post}}(v)$. By (i), $A_e\cap B_e=\emptyset$. Further $|A_e\cap W|\le(m-1)+1=m$, and $|B_e\cap W|\le|W|-\varphi(v)\le|W|-m$ since $V_{\mathrm{pre}}(v)\cap V_{\mathrm{post}}(v)=\emptyset$. So $W\setminus B_e$ has at least $m$ elements, of which $|A_e\cap W|$ lie in $A_e$; add $m-|A_e\cap W|$ elements of $W\setminus(A_e\cup B_e)$ to $A_e$ to obtain $\tilde A_e$, and put $\tilde B_e=X\setminus\tilde A_e\supseteq B_e$. Then $|\tilde A_e\cap W|=m$ and the $e$-th term of (5.1) is $g_e(x_{\tilde A_e})h_e(x_{\tilde B_e})$ with $g_e=p_{s\to u}\ell_e$ and $h_e=p_{v\to t}$. The number of terms is $|E_{\mathrm{cut}}|\le S_E$; in Case~1 (which includes the one-vertex program $s=t$, for which $f\equiv1$ and $S_E=0$) there is one term, whence $L\le\max(1,S_E)$.
+
+\emph{Vertex count.} Group the edges of $E_{\mathrm{cut}}$ by their endpoints $(u,v)\in U_<\times U_\ge$; there are at most $|U_<|\cdot|U_\ge|\le S_V^2/4$ pairs. For a pair, $a(x)=\sum_{e:u\to v}\ell_e(x)$ is an affine form over $\F_2$ in variables outside $V_{\mathrm{post}}(v)$. Choose $\tilde A\supseteq V_{\mathrm{pre}}(u)$ with $|\tilde A\cap W|=m$ and $\tilde A\cap V_{\mathrm{post}}(v)=\emptyset$ (possible as above, since $|V_{\mathrm{pre}}(u)\cap W|\le m-1$), $\tilde B=X\setminus\tilde A$, and split $a=a'+a''$ with $a'$ in the variables of $\tilde A$ (and the constant) and $a''$ in the variables of $\tilde B$. The contribution of the pair is $(p_{s\to u}a')\cdot p_{v\to t}+p_{s\to u}\cdot(a''p_{v\to t})$, of rank at most $2$ on $(\tilde A,\tilde B)$.
+\end{proof}
+
+Cutting a read-once program at the first vertex where a threshold number of variables has been read is the standard argument for nondeterministic read-once programs; only the parity bookkeeping is specific here.
+
+\begin{thm}{Corollary F}[consequence of Propositions B, B$'$ and Lemma R1]
+Assume $\nports$. There is an absolute $c>0$ such that for all sufficiently large even $N$:
+\begin{itemize}
+\item[(a)] every syntactic $\BPone$ computing $g_N$ (input length $n=n(N)$) has more than $2^{c\sqrt n/(\log n)^{7/4}}$ edges, and more than $2^{(c/2)\sqrt n/(\log n)^{7/4}}$ vertices;
+\item[(b)] every syntactic $\BPone$ computing $E_N$ has more than $2^{c\sqrt N/(\log N)^{5/4}}$ edges (in terms of its input length $n=N(1+r)$ this is $2^{c'\sqrt n/(\log n)^{7/4}}$), and more than $2^{(c/2)\sqrt N/(\log N)^{5/4}}$ vertices.
+\end{itemize}
+\end{thm}
+\paragraph{Premises:} those of Proposition~B.
+
+\begin{proof}
+(a) Lemma~R1 with $W=X$, $m=\lfloor n/2\rfloor$ puts the truth table of $g_N$ in $\Sigma_{\F_2}(\Xi^{\mathrm{bal}}_n;\max(1,S_E),1)$ and in $\Sigma_{\F_2}(\Xi^{\mathrm{bal}}_n;\max(1,S_V^2/4),2)$ ($g_N$ is not constant, so $S_E\ge1$ and $S_V\ge2$). Proposition~B$'$ ($R\le2$ is within the rank budget for large $N$) gives $\log_2S_E>c\sqrt n/(\log n)^{7/4}$ and $\log_2(S_V^2/4)>c\sqrt n/(\log n)^{7/4}$.
+
+(b) Lemma~R1 with $W=\{v_1,\dots,v_N\}$ (the occupancy bits) and $m=N/2$ gives cuts with exactly $N/2$ occupancy bits on each side, which are in $\Xi^{\mathrm{occ}}_N$. Apply Proposition~B.
+\end{proof}
+
+Note that for (b) the slot-cut version of Proposition~B would not suffice: the cuts produced by Lemma~R1 split slots, and with $W=X$ the occupancy bits of $E_N$ (only $N$ of the $n$ bits) could all fall on one side. This is the reason for the bit-cut family $\Xi^{\mathrm{occ}}_N$ and for $g_N$.
+\section{Algebraization of syntactic read-once parity programs}\label{sec:alg}
+
+\begin{thm}{Lemma ALG}[elementary; no premise]
+If a syntactic $\BPone$ with $S$ edges computes $f:\{0,1\}^n\to\{0,1\}$, then there is an arithmetic circuit over $\F_2$ (Definition~0.6, gates $+$ and $\times$ only) with at most $3S$ gates whose output, as a formal polynomial, is the multilinear representation $p_f$ (the algebraic normal form of $f$).
+\end{thm}
+
+\begin{proof}
+Prune as in Lemma~R1: delete the edges labeled $0$, then restrict to the vertices reachable from $s$ and co-reachable to $t$; let $(V',E')$ be the result, $S'=|E'|\le S$. If $t\notin V'$ then $f\equiv0=p_f$, computed by the free input $0$. If $s=t$ then, by acyclicity, $V'=\{s\}$, $E'=\emptyset$, $f\equiv1=p_f$. Otherwise $t$ has out-degree $0$ in $(V',E')$ (an edge $t\to w$ with $w$ co-reachable to $t$ would close a cycle) and every other vertex has out-degree at least $1$. For an edge $e$ let $\ell_e\in\F_2[x]$ be $1$, $x_i$ or $1+x_i$ according to its label $1$, $x_i$, $\neg x_i$. In reverse topological order define $P_t=1$ and
+\[
+P_u=\sum_{e=(u\to w)\in E'}\ell_e\cdot P_w\qquad\text{(parallel edges counted with multiplicity).}
+\]
+Per edge this costs at most one addition (to form $1+x_i$), one multiplication, and one addition for the sum; in total at most $3S'\le3S$ gates. By distributivity, $P_s=\sum_p\prod_{e\in p}\ell_e$ over all $s\to t$ paths $p$ of $(V',E')$, as formal polynomials.
+\begin{itemize}
+\item Multilinearity. On each path every variable is read at most once, so $\prod_{e\in p}\ell_e$ is a product of affine forms in distinct variables, hence multilinear; so is the sum. This is the only use of ``syntactic'': on a path reading $x_i$ and later $\neg x_i$ the product contains $x_i(1+x_i)\ne0$ as a formal polynomial, and on a path reading $x_i$ twice it contains $x_i^2$.
+\item Values. At $a\in\{0,1\}^n$, $\prod_{e\in p}\ell_e(a)$ is $1$ if $p$ is consistent with $a$ and $0$ otherwise, so $P_s(a)=f(a)$.
+\end{itemize}
+By uniqueness of the multilinear representation, $P_s=p_f$.
+\end{proof}
+
+The correspondence between syntactic read-once parity branching programs and syntactically multilinear ABPs over $\F_2$ is the observation of Volk (arXiv:2607.05944, Claim~2.6)~\cite{Volk}; Lemma~ALG is that observation with the pruning and the gate count written out.
+
+\section{The lowest-degree component}\label{sec:low}
+
+\begin{thm}{Lemma LOW}[elementary; no premise]
+Let $F$ be any field and $f:\{0,1\}^n\to\{0,1\}$ vanish on all inputs of Hamming weight less than $N$. Then $p_f$ over $F$ has no monomial of degree less than $N$, and its homogeneous component of degree $N$ is $\sum_{|S|=N,\,f(1_S)=1}x^S$.
+\end{thm}
+\begin{proof}
+By (0.1), the coefficient of $x^S$ is $\sum_{T\subseteq S}(-1)^{|S\setminus T|}f(1_T)$. If $|S|<N$ all terms vanish. If $|S|=N$ only $T=S$ can contribute.
+\end{proof}
+
+\begin{thm}{Corollary LOW-HC}
+For $N\ge2$, the multilinear representation of $\ExactHC_N$ over any field has no monomial of degree less than $N$ and its degree-$N$ component is $\HC_N$ (in the $N(N-1)$ off-diagonal variables). Consequently, if an arithmetic circuit over $F$ with $s$ gates outputs $p_{\ExactHC_N}$, then $L^{[N]}_F(\HC_N)\le s$.
+\end{thm}
+\begin{proof}
+$\ExactHC_N$ vanishes on edge sets with fewer than $N$ edges, and an edge set with exactly $N$ edges is accepted iff it is $\{(i,\pi(i))\}$ for an $N$-cycle $\pi$; distinct $N$-cycles give distinct monomials. The last sentence is the trivial direction of the definition in~0.4.
+\end{proof}
+
+The same holds for every function that vanishes below weight $N$ and equals, on weight $N$, the indicator of Hamiltonian cycles (for instance ``the input graph contains a Hamiltonian cycle'', or the parity of the number of Hamiltonian cycles).
+
+\section{Balanced decomposition of syntactically multilinear circuits}\label{sec:smc}
+
+\begin{thm}{Lemma SMC}[elementary; no premise]
+Let $n\ge3$ and let $\Phi$ be a syntactically multilinear circuit with $s$ gates over a field $F$, on $n$ variables, with output polynomial $f$. Then
+\[
+f=\sum_{\lambda=1}^Lg_\lambda(x_{A_\lambda})h_\lambda(x_{B_\lambda}),\qquad L\le s+1,
+\]
+where each $(A_\lambda,B_\lambda)$ is a balanced cut of $[n]$ (both sides at least $n/3$) and $g_\lambda,h_\lambda$ are polynomials in the indicated variables. In particular the truth table of the function $a\mapsto f(a)$ on $\{0,1\}^n$ lies in $\Sigma_F(\Xi^{\mathrm{bal}}_n;s+1,1)$.
+\end{thm}
+
+\begin{proof}
+Induction on $s$, for a fixed $n$. Since $n\ge3$ there is an integer in $[n/3,2n/3]$.
+\begin{itemize}
+\item[(1)] If $|X_{\mathrm{out}}|\le2n/3$, choose $A\supseteq X_{\mathrm{out}}$ with $n/3\le|A|\le2n/3$ and write $f=f(x_A)\cdot1$: one term. This covers $s=0$.
+\item[(2)] Otherwise $|X_{\mathrm{out}}|>2n/3$. Starting at the output, repeatedly move to the child with the larger set $X$ (ties by a fixed rule) until reaching the first node $v$ with $|X_v|\le2n/3$. Its parent $u$ has $|X_u|>2n/3$ and $X_u$ is the union of the $X$-sets of its two children, so $|X_v|\ge|X_u|/2>n/3$. As $|X_v|\ge2$, $v$ is a gate, and $v$ is not the output.
+\item[(3)] Replace $v$ by a new variable $y$ and let $F_w(y,x)$ be the polynomial at node $w$ of the modified circuit. Claim: $F_w=h_w\cdot y+F_w(0,x)$ where $h_w$ is a polynomial in the variables $X_w\setminus X_v$ only. Induction along the circuit: for $w=v$, $h_w=1$; if $v$ is not below $w$, $h_w=0$; for $w=a\pm b$, $h_w=h_a\pm h_b$; for $w=a\times b$, $v$ cannot be below both $a$ and $b$ (that would give $\emptyset\ne X_v\subseteq X_a\cap X_b$), and if $v$ is below $a$ only, then $h_w=h_a\cdot F_b$, where $F_b$ involves only variables of $X_b$, which is disjoint from $X_a\supseteq X_v$.
+\item[(4)] At the output: $f=h\cdot f_v+f_0$, with $f_v$ the polynomial of $\Phi$ at $v$ (variables in $X_v$), $h=h_{\mathrm{out}}$ (variables in $[n]\setminus X_v$) and $f_0=F_{\mathrm{out}}(0,x)$. The first term is a product across the cut $(X_v,[n]\setminus X_v)$, which is balanced because $n/3<|X_v|\le2n/3$.
+\item[(5)] $f_0$ is the output of the circuit obtained from $\Phi$ by replacing $v$ with the constant $0$. It has at most $s-1$ gates, and it is syntactically multilinear (all sets $X_w$ can only shrink). By induction $f_0$ is a sum of at most $s$ terms.\qedhere
+\end{itemize}
+\end{proof}
+
+A balanced decomposition of this kind for syntactically multilinear circuits is standard (e.g.\ Raz--Shpilka--Yehudayoff~\cite{RSY}); \cite[Lemma~3.3]{HC} uses the same descent for general circuits and pays $2^{O(d)}$ for multidegree components.
+
+\section{The two-case theorem for syntactic read-once parity programs and syntactically multilinear circuits}\label{sec:A}
+
+\begin{thm}{Theorem A}
+Assume Premise P1 and Premises P2 (Section~\ref{sec:premises}). There are a constant $\varepsilon_0>0$ and an integer $n_0$ such that for all $n\ge n_0$:
+\begin{itemize}
+\item[(i)] every syntactic $\BPone$ computing $H_n$ has more than $2^{n^{\varepsilon_0}}$ edges;
+\item[(ii)] every syntactically multilinear arithmetic circuit over $\F_2$ that computes the multilinear representation of $H_n$ (equivalently, agrees with $H_n$ on $\{0,1\}^n$) has more than $2^{n^{\varepsilon_0}}$ gates;
+\item[(iii)] every syntactically multilinear ABP over $\F_2$ (Definition~0.8) computing the multilinear representation of $H_n$ has more than $2^{n^{\varepsilon_0}}$ edges.
+\end{itemize}
+The truth of $\ports$ is not assumed. The constants $\varepsilon_0$ and $n_0$ are non-effective: the proof shows that if $\ports$ fails, any positive constant below $1/2$ can serve as $\varepsilon_0$, and if $\ports$ holds, any positive constant below $\min(\varepsilon(2)/2,1/2)$, where $\varepsilon(2)$ is the constant of P1; it does not determine which case occurs, nor a positive lower bound for $\varepsilon(2)$, nor $n_0$.
+\end{thm}
+
+\begin{proof}
+Let a device of one of the three kinds compute $H_n$, $n\ge165$, and let $N=N(n-1)$, $N'=N'(n-1)$, $n'=n(N')$ as in~\ref{sec:functions}.
+
+\emph{Restriction.} Substituting a constant for a variable in a parity branching program (relabel the edges reading it by the constants $0$ or $1$) does not increase the number of edges and preserves the syntactic read-once property, since paths and the variables read on them can only shrink. In a syntactically multilinear circuit it does not increase the number of gates and preserves syntactic multilinearity. Substituting $b=1$ and $0$ for the unused bits of $z$ yields a device of the same kind and no larger size for $\ExactHC_N$; substituting $b=0$ and $0$ for the unused bits yields one for $g_{N'}$.
+
+\emph{Input lengths.} $N(N+1)>n-1$ gives $N>\sqrt{n-1}-1$. For $N'$: $n(N'+2)/n(N')\to1$ as $N'\to\infty$ (at the worst points $N'=2^k$ the ratio is $(1+2^{1-k})(21k+20)/(21k-1)$), hence $n'=n(N')\ge n/2$ for all large $n$, and $N'\to\infty$ through even values.
+
+\emph{Case $\ports$.} (i) By Lemma~ALG the restricted program for $\ExactHC_N$, with $S$ edges, yields a circuit over $\F_2$ with at most $3S$ gates and output $p_{\ExactHC_N}$; by Corollary~LOW-HC, $L^{[N]}_{\F_2}(\HC_N)\le3S$; by P1 with $\chi=2$, $3S>2^{N^{\varepsilon(2)}}$ for all large $N$. (ii) The restricted circuit over $\F_2$ outputs $p_{\ExactHC_N}$ (Definition~0.7), so by Corollary~LOW-HC and P1, $s\ge L^{[N]}_{\F_2}(\HC_N)>2^{N^{\varepsilon(2)}}$. Since $N>\sqrt{n-1}-1$, both bounds exceed $2^{n^{\varepsilon_0}}$ for all large $n$ whenever $\varepsilon_0<\varepsilon(2)/2$.
+
+\emph{Case $\nports$.} (i) By Corollary~F(a) applied to the restricted program for $g_{N'}$, $S>2^{c\sqrt{n'}/(\log n')^{7/4}}$. (ii) By Lemma~SMC ($n'\ge3$) the truth table of $g_{N'}$ lies in $\Sigma_{\F_2}(\Xi^{\mathrm{bal}}_{n'};s+1,1)$, so by Proposition~B$'$, $\log_2(s+1)>c\sqrt{n'}/(\log n')^{7/4}$. With $n'\ge n/2$, both bounds exceed $2^{n^{\varepsilon_0}}$ for all large $n$ whenever $\varepsilon_0<1/2$.
+
+Since $\ports$ is one proposition independent of $n$, one of the two cases holds for all $n$ simultaneously, and in either case the bound holds for all sufficiently large $n$, not merely infinitely often.
+
+(iii) follows from (i) by the edge-preserving bijection of Definition~0.8.
+\end{proof}
+
+Statement (ii) is over $\F_2$ only. Its $\nports$ half (Lemma~SMC and Proposition~B$'$) holds over every field of characteristic $2$; its $\ports$ half over an arbitrary field $F$ of characteristic $2$ would need the threshold in \cite[Theorem~12.2]{HC} to be uniform over fields, which its wording does not state.
+
+\begin{rem}{Remark 9.2}[what the two cases are]
+Under $\ports$ the bound comes from the half $\ExactHC_N$ of $H_n$ and from \cite[Theorem~12.2]{HC}; the elementary input is Lemma~ALG and Corollary~LOW-HC. Under $\nports$ it comes from the half $g_{N'}$ and from Proposition~B$'$; the elementary input is Lemma~R1 or Lemma~SMC. Under $\nports$ alone the statement is Corollary~F.
+\end{rem}
+
+\begin{rem}{Remark 9.3}[literal inputs]
+For $\{\oplus,\wedge\}$-circuits in which negated literals $1+x_i$ are free inputs and every $\wedge$ is syntactically decomposable (condition $(R_0)$ with all gates reachable from the output), at most $n$ extra addition gates convert the circuit into one covered by (ii) over $\F_2$; so (ii) holds for them with $s+n$ in place of $s$, hence in the same form after enlarging $n_0$.
+\end{rem}
+
+\begin{rem}{Remark 9.4}[the edge: a fixed set of exempt variables]
+Let $T\subseteq[n]$, $|T|=t$, be fixed in advance. Consider parity branching programs in which, on every $s\to t$ path, every variable outside $T$ is read at most once (variables in $T$ without restriction); or arithmetic circuits over $\F_2$ that are syntactically multilinear with respect to the variables outside $T$ and compute $p_{H_n}$. Then, under P1 and P2 and with $\varepsilon_0$ as in Theorem~A, the size is at least $2^{n^{\varepsilon_0}-t-O(\log n)}$ for large $n$. For $t\le n^{\varepsilon_0}/2$ this is $2^{n^{\varepsilon_0}/2-O(\log n)}$; note the factor $1/2$ in the exponent. For $t=n$ the bound is void.
+\end{rem}
+\begin{proof}[Proof sketch (each step is one of the lemmas above applied $2^t$ times)]
+For $a\in\{0,1\}^T$ the substitution $x_T=a$ gives a device of the restricted kind in the variables outside $T$, of no larger size, computing $f_a$, and $f=\sum_a[x_T=a]f_a$. Under $\ports$: $\sum_a\prod_{i\in T}(x_i+a_i+1)\cdot P_a$, with $P_a$ from Lemma~ALG, is multilinear and agrees with $f$ on $\{0,1\}^n$, hence equals $p_f$; it has at most $2^t(3S+2t+1)$ gates, and P1 applies as in Theorem~A after restricting to $\ExactHC_N$. Under $\nports$: apply Lemma~R1 to each $f_a$ with $W=[n']\setminus T$ and $m=\lfloor(n'-t)/2\rfloor$ (for circuits, Lemma~SMC in $n'-t$ variables); multiplying a rank-one term by $[x_T=a]$, a product of functions of single variables, keeps rank one wherever the variables of $T$ are placed, and for $t\le n'/3$ they can be placed so that both sides have at least $n'/3$ bits; this gives at most $2^tS$ terms and Proposition~B$'$ applies.
+\end{proof}
+\noindent\emph{Check status:} the argument was checked by one same-family check; the corrected exponent $n^{\varepsilon_0}/2-O(\log n)$ is from the cross-family check.
+
+\begin{rem}{Remark 9.5}[without any hypothesis or case distinction on ports: quasi-polynomial only]
+Lemma~ALG and Corollary~LOW-HC use no premise. Combined with \cite[Theorem~1.1]{HC} alone (Section~1.1), they give for every syntactic $\BPone$ computing $\ExactHC_N$ with $S$ edges
+\[
+3S\ge\exp\bigl(c(\log N)^2/(\log\log N)^2\bigr)\quad\text{for all } N\ge N_0(2),
+\]
+and the same bound for the gate count of an arithmetic circuit over $\F_2$ computing $p_{\ExactHC_N}$. This bound is quasi-polynomial in the input length, not of exponential type; it needs neither P1 nor P2. Theorem~A adds, under P1 and P2, the step from this quasi-polynomial bound to $2^{n^{\varepsilon_0}}$. As a consequence, a syntactic $\BPone$ for $\ExactHC_N$ of polynomial size is excluded by \cite[Theorem~1.1]{HC} alone; a family of syntactic $\BPone$'s for $\ExactHC_N$ whose size is, for infinitely many $N$, below $2^{N^\varepsilon}$ for every fixed $\varepsilon>0$ would imply $\nports$ by P1; by \cite[Theorem~1.1]{HC} such a family would still have size at least $\exp(c(\log N)^2/(\log\log N)^2)/3$.
+\end{rem}
+
+\section{Theorem D: decomposition for syntactic \texorpdfstring{$(1,+k)$}{(1,+k)} parity programs}\label{sec:D}
+
+\subsection{A belt lemma}
+
+The following lemma isolates the combinatorial core used twice (for programs here, for circuits in Section~\ref{sec:circ}).
+
+\paragraph{Setting.} $n\ge3$, $k\ge0$, $D\ge1$ integers, $\tau=\max(1,\lceil\sqrt{(D+2)kn}\rceil)$. A \emph{family} is a nonempty finite set $\cF$ of objects $\sigma$, each with a set $\vars(\sigma)\subseteq[n]$ and a function $m(\sigma)$ on $\{0,1\}^n$ that is the product of a finite multiset of constants from $\{0,1\}$ and of literals on variables of $\vars(\sigma)$. Put $F=\sum_{\sigma\in\cF}m(\sigma)$ (over $\F_2$). Let $\cF_0,\dots,\cF_q$ be families, $q\le D$, satisfying
+\begin{itemize}
+\item[(X)] for $i\ne i'$, $\sigma\in\cF_i$, $\sigma'\in\cF_{i'}$: $|\vars(\sigma)\cap\vars(\sigma')|\le k$.
+\end{itemize}
+The \emph{belt} $Z_i$ of $\cF_i$ is defined greedily, with respect to a fixed order of $\cF_i$: start with $Z=\emptyset$; while some $\sigma\in\cF_i$ has $|\vars(\sigma)\setminus Z|>\tau$, take the first such $\sigma$ and replace $Z$ by $Z\cup\vars(\sigma)$. Let $c_i$ be the number of steps. The family is \emph{bad} if $|Z_i|>2n/3$.
+
+\begin{thm}{Lemma BELT}
+In this setting:
+\begin{itemize}
+\item[(a)] $|\vars(\sigma)\setminus Z_i|\le\tau$ for all $\sigma\in\cF_i$; and $c_i\tau<n$.
+\item[(b)] for $i'\ne i$ and $\sigma'\in\cF_{i'}$: $|\vars(\sigma')\cap Z_i|\le kc_i\le kn/\tau$.
+\item[(c)] for $i\ne i'$: $|Z_i\cap Z_{i'}|\le kc_ic_{i'}\le kn^2/\tau^2\le n/(D+2)\le n/3$.
+\item[(d)] if $|\vars(\sigma)|\le\tau$ for all $\sigma\in\cF_i$, then $Z_i=\emptyset$.
+\item[(e)] at most one family is bad.
+\item[(f)] if no family is bad, there is a balanced cut $(\mathrm{Left},\mathrm{Right})$ of $[n]$ on which the function $T=\prod_{i=0}^qF_i$ has rank at most $(2n+1)^{\tau(q+1)}\le(2n+1)^{\tau(D+1)}$ over $\F_2$.
+\end{itemize}
+\end{thm}
+
+\begin{proof}
+(a) The first part is the stopping condition. Each step enlarges $Z$ by more than $\tau$ elements, so $c_i\tau<|Z_i|\le n$ if $c_i\ge1$, and $0<n$ otherwise. (b) $Z_i$ is the union of the variable sets of $c_i$ members of $\cF_i$; apply (X) to each. (c) Apply (X) to each of the $c_ic_{i'}$ pairs; then use $\tau^2\ge(D+2)kn$ and $D\ge1$. (For $k=0$ all these bounds read $0\le0$.) (d) No step is ever taken. (e) Two bad families would have $|Z_i\cap Z_{i'}|\ge|Z_i|+|Z_{i'}|-n>n/3$, contradicting (c).
+
+(f) Choose Left and a set $I_L$ of indices as follows.
+\begin{itemize}
+\item[] Case 1: some $|Z_i|\ge n/3$. Put $I_L=\{i\}$, $\mathrm{Left}=Z_i$; then $n/3\le|\mathrm{Left}|\le2n/3$.
+\item[] Case 2: all $|Z_i|<n/3$, and $Z_0\cup\dots\cup Z_i$ reaches size $\ge n/3$ for a first index $i=i_0$. Put $I_L=\{0,\dots,i_0\}$, $\mathrm{Left}=\bigcup_{i\le i_0}Z_i$; then $n/3\le|\mathrm{Left}|<2n/3$.
+\item[] Case 3: $|\bigcup_iZ_i|<n/3$. Put $I_L=\{0,\dots,q\}$ and let Left be $\bigcup_iZ_i$ enlarged by arbitrary further variables to size $\lceil n/3\rceil$ ($n/3\le\lceil n/3\rceil\le2n/3$ for $n\ge3$).
+\end{itemize}
+Let $\mathrm{Right}=[n]\setminus\mathrm{Left}$. In all cases both sides have at least $n/3$ elements.
+
+\emph{Footprints.} If $i\in I_L$, then $Z_i\subseteq\mathrm{Left}$, so $|\vars(\sigma)\cap\mathrm{Right}|\le|\vars(\sigma)\setminus Z_i|\le\tau$ for $\sigma\in\cF_i$, by (a). If $i\notin I_L$ (Cases 1 and 2 only), then $\mathrm{Left}=\bigcup_{j\in I_L}Z_j$ and $|I_L|\le q\le D$ (an index outside $I_L$ exists), so by (b), $|\vars(\sigma)\cap\mathrm{Left}|\le Dkn/\tau\le\tau$ for $\sigma\in\cF_i$.
+
+\emph{Rank.} On $\{0,1\}^n$ a product of literals is $0$ (if it contains both polarities of a variable) or the indicator of a partial assignment (repeated literals are idempotent). For $i\in I_L$ and $\sigma\in\cF_i$ write $m(\sigma)=m_\sigma^L(x_{\mathrm{Left}})\cdot m_\sigma^R(x_{\mathrm{Right}})$; the factor $m_\sigma^R$ is $0$ or the indicator of a partial assignment $\rho$ of at most $\tau$ variables of Right. The number of such $\rho$ is at most $\sum_{j\le\tau}\binom nj2^j\le(2n+1)^\tau$ (as $\binom nj\le\binom\tau jn^j$ for $j\le\tau\le n$; for $\tau>n$ the count is at most $3^n$). Hence $F_i=\sum_\rho a_{i,\rho}(x_{\mathrm{Left}})\cdot\rho(x_{\mathrm{Right}})$ with at most $(2n+1)^\tau$ terms. For $i\notin I_L$ the same holds with the roles of Left and Right exchanged. Multiplying out the $q+1$ factors expresses $T$ as a sum of at most $(2n+1)^{\tau(q+1)}$ products (function of $x_{\mathrm{Left}}$) $\times$ (function of $x_{\mathrm{Right}}$).
+\end{proof}
+
+\subsection{The theorem}
+
+\begin{thm}{Theorem D}[elementary; no premise]
+Let $n\ge3$ and let $G$ be a syntactic $(1,+k)$ parity branching program on $n$ variables with $V$ vertices, in which every $s\to t$ path has at most $\Lambda$ labeled edges, where $\Lambda\ge2$ ($\Lambda=\max(2,V-1)$ is always admissible). Put $D=\lceil\log_2\Lambda\rceil$ and $\tau=\max(1,\lceil\sqrt{(D+2)kn}\rceil)$. Then the truth table of $f_G$ is, over $\F_2$,
+\[
+f_G=\sum_{\lambda=1}^LT_\lambda,\qquad L\le(\Lambda+1)V^{D+1},
+\]
+where each $T_\lambda$ has rank at most $(2n+1)^{\tau(D+1)}$ on its own balanced cut of $[n]$ (the cut depends on $\lambda$). The same rank bound holds over every field of characteristic $2$. In the notation of Definition~0.1: $T_{f_G}\in\Sigma_{\F_2}(\Xi^{\mathrm{bal}}_n;(\Lambda+1)V^{D+1},(2n+1)^{\tau(D+1)})$.
+\end{thm}
+
+\begin{proof}
+(0) \emph{Removing constant edges.} Delete the edges labeled $0$. Let $M[u,v]\in\F_2$ be the parity of the number of $u\to v$ paths consisting of edges labeled $1$ only ($M[u,u]=1$). Define $G^\circ$ on the same vertices: for every labeled edge $e=(v\to w)$ with label $\ell$ and every vertex $u$ with $M[u,v]=1$ put an edge $u\to w$ with label $\ell$; there are no other edges. Let $A=\{a:M[a,t]=1\}$. $G^\circ$ is acyclic. Group the $s\to t$ paths of $G$ by their sequence $(e_1,\dots,e_j)$ of labeled edges, $e_i=(v_i\to w_i)$: the number of paths with a given sequence is the product of the numbers of $1$-paths in between, so its parity is $M[s,v_1]M[w_1,v_2]\cdots M[w_j,t]$. This parity is $1$ exactly when the corresponding edges of $G^\circ$ form a path from $s$ to $w_j\in A$ (for $j=0$: when $s\in A$). Hence $f_G(x)$ is the parity of the number of consistent paths of $G^\circ$ from $s$ to $A$, and since $M=1$ implies that a $1$-path exists, the label sequence of every $s\to A$ path of $G^\circ$ is the sequence of labeled edges of some $s\to t$ path of $G$. So in $G^\circ$ every $s\to A$ path has at most $\Lambda$ edges and at most $k$ variables read twice or more, and all edges are labeled by literals.
+
+(1) \emph{Levels.} For a vertex $w$ and $0\le j\le\Lambda$ let $(w,j)$ stand for ``$w$ reached from $s$ by exactly $j$ edges''. Then $f_G=\sum_{a\in A}\sum_{j=0}^\Lambda f_{a,j}$, where $f_{a,j}$ is the sum of $m(\sigma)$ over the paths $\sigma$ of $G^\circ$ from $s$ to $a$ with exactly $j$ edges ($m(\sigma)=$ product of the labels). For $j=0$ this is the constant $1$ if $a=s\in A$ and $0$ otherwise: a term of rank at most $1$ on every cut, counted among the $L$ terms. Below, $j\ge1$.
+
+(2) \emph{Chains.} A chain is a sequence $c_0=(s,0),c_1,\dots,c_q,c_{q+1}=(a,j)$ with strictly increasing levels. Its $i$-th interval has the family $\cF_i$ of all paths of $G^\circ$ from the vertex of $c_i$ to the vertex of $c_{i+1}$ whose number of edges is the difference of the levels; $F_i=\sum_{\sigma\in\cF_i}m(\sigma)$, and the term of the chain is $T=\prod_iF_i$. A chain with an empty family has term $0$ and is discarded; all statements below concern chains all of whose families are nonempty. For such a chain property (X) holds: given $\sigma\in\cF_i$ and $\sigma'\in\cF_{i'}$, $i\ne i'$, choose members of the other families and concatenate; this is an $s\to a$ path of $G^\circ$, on which every variable of $\vars(\sigma)\cap\vars(\sigma')$ is read at least twice; by (0) there are at most $k$ such variables. ($\vars(\sigma)$ is the set of variables read on $\sigma$, whether or not $\sigma$ is consistent.)
+
+(3) \emph{Subdivision.} Start with the chains $((s,0),(a,j))$, $a\in A$, $0\le j\le\Lambda$; their terms sum to $f_G$. Given a chain with $q+1\le D+1$ intervals, Lemma~BELT(e) shows that at most one interval is bad. If interval $i$ is bad, its length (difference of levels) exceeds $\tau$ by Lemma~BELT(d), so it is at least $2$; let $\mu$ be the middle level $\lfloor(\mathrm{level}(c_i)+\mathrm{level}(c_{i+1}))/2\rfloor$ and replace the chain by the chains obtained by inserting $(w,\mu)$ between $c_i$ and $c_{i+1}$, for all vertices $w$. Every path of $\cF_i$ passes through exactly one vertex at level $\mu$, so $F_i=\sum_wF_{i,1}^wF_{i,2}^w$ and the sum of the terms is unchanged; discard the new chains with an empty family. In each new chain the other intervals keep their families, hence their belts, and are not bad; so a bad interval of the new chain is one of the two halves, of length at most $\lceil\ell/2\rceil$ if the old one had length $\ell$. After $t$ subdivisions along a lineage the possibly bad interval has length at most $\lceil\Lambda/2^t\rceil$; for $t=D$ this is at most $1\le\tau$, and then it is not bad by (d). Hence every lineage stops after at most $D$ subdivisions, the final chains have at most $D+1$ intervals and no bad interval, and their number is at most $(\Lambda+1)|A|\cdot V^D\le(\Lambda+1)V^{D+1}$.
+
+(4) \emph{Conclusion.} For each final chain apply Lemma~BELT(f).
+\end{proof}
+
+\begin{rem}{Remark 10.2}
+The cuts differ from term to term; the theorem does not give a common cut. The proof uses the $(1,+k)$ condition only through (X). For $k$ of order $n/\mathrm{polylog}(n)$ or larger, $\tau(D+1)\log_2(2n+1)$ exceeds $n$ and the rank bound is trivial; the theorem says nothing there.
+\end{rem}
+
+\begin{thm}{Corollary D1}[under $\nports$; premises of Proposition B]
+Let $n=n(N)$ and let $G$ be a syntactic $(1,+k)$ parity branching program with $V$ vertices computing $g_N$, $N$ even and sufficiently large.
+\begin{itemize}
+\item[(i)] For every constant $a\ge0$ there are $c_a,c'_a>0$: if every $s\to t$ path of $G$ has at most $n^a$ labeled edges and $k\le c_an/(\log n)^{10}$, then $V>2^{c'_a\sqrt n/(\log n)^{11/4}}$.
+\item[(ii)] For every fixed $0<\varepsilon<1/4$ and all sufficiently large $n$: if $k\le n^\varepsilon$, then $V>2^{n^\varepsilon}$ (no condition on path lengths).
+\end{itemize}
+\end{thm}
+
+\begin{proof}
+(i) With $\Lambda=\max(2,\lfloor n^a\rfloor)$: $D\le a\log_2n+1$, $\tau\le\sqrt{(D+2)kn}+1$, so $\log_2$ of the rank bound is $\tau(D+1)\log_2(2n+1)\le C_a\sqrt{kn}(\log n)^{5/2}+C_a(\log n)^2$, which is at most $cn/(\log n)^{5/2}$ if $k\le c_an/(\log n)^{10}$. By Proposition~B$'$, $\log_2L>c\sqrt n/(\log n)^{7/4}$, and $\log_2L\le\log_2(\Lambda+1)+(D+1)\log_2V$ gives the claim.
+
+(ii) Suppose $V\le2^{n^\varepsilon}$. With $\Lambda=\max(2,V-1)$: $D\le n^\varepsilon+1$, $\tau\le2n^{1/2+\varepsilon}$, $\log_2R\le Cn^{1/2+2\varepsilon}\log n$ and $\log_2L\le(D+2)\log_2V\le2n^{2\varepsilon}$ for large $n$. As $2\varepsilon<1/2$, both are inside the budget of Proposition~B$'$, contradicting Theorem~D.
+\end{proof}
+\section{Lemmas ALG-k and ALG-k\texorpdfstring{$'$}{'}: algebraization with rereads}\label{sec:algk}
+
+Work over $\F_2$. For a variable $x_i$ define the $\F_2$-linear operator $\Delta_i$ on $\F_2[x]$ by
+\begin{equation}\tag{M1}
+\Delta_iQ=Q|_{x_i=0}+x_i\cdot\bigl(Q|_{x_i=1}+Q|_{x_i=0}\bigr)+Q.
+\end{equation}
+On a monomial $x_i^am$ ($m$ free of $x_i$): $\Delta_i(x_i^am)=0$ if $a\le1$, and $=(x_i+x_i^a)m$ if $a\ge2$. Hence $\psi_i:=\mathrm{id}+\Delta_i$ replaces the exponent $a\ge1$ of $x_i$ by $1$; the $\psi_i$ commute, do not change values on $\{0,1\}^n$, and $\mathrm{ML}:=\prod_{i=1}^n\psi_i$ maps every polynomial $Q$ to the multilinear polynomial with the same values on $\{0,1\}^n$. Expanding,
+\begin{equation}\tag{M2}
+\mathrm{ML}=\sum_{T\subseteq[n]}\Delta_T,\qquad\Delta_T:=\prod_{i\in T}\Delta_i.
+\end{equation}
+For a monomial $x^a$ let $Q(a)=\{i:a_i\ge2\}$. Since $\Delta_i$ does not change the exponents of the other variables, $\Delta_Tx^a=0$ unless $T\subseteq Q(a)$.
+
+\begin{thm}{Lemma ML}
+Let $P=\sum_jM_j$ be a sum of monomials (repetitions allowed, no cancellation assumed) such that $|Q(a)|\le k$ for the exponent vector $a$ of each $M_j$, and let $f$ be the function $P$ defines on $\{0,1\}^n$. Then $p_f=\mathrm{ML}(P)=\sum_{|T|\le k}\Delta_TP$.
+\end{thm}
+\begin{proof}
+Linearity and the last observation, applied to each $M_j$.
+\end{proof}
+
+\begin{thm}{Lemma ALG-k$'$}[elementary; no premise]\leavevmode
+\begin{itemize}
+\item[(1)] If a syntactic $(1,+k)$ parity branching program with $S$ edges computes $f$, there is an arithmetic circuit over $\F_2$ (gates $+$ and $\times$) with at most $(n+1)^k3^{k+1}(3S+2)$ gates whose output is, as a formal polynomial, $p_f$.
+\item[(2)] If a $\{\oplus,\wedge\}$-circuit with $s$ gates satisfying $(R_k)$ computes $f$, there is such a circuit with at most $(n+1)^k3^{k+1}(s+n+2)$ gates.
+\end{itemize}
+No bound on the number of times a variable may be reread is needed.
+\end{thm}
+
+\begin{proof}
+(1) Prune as in Lemma~ALG and build the circuit for $P=\sum_p\prod_{e\in p}\ell_e$ with $g_0\le3S$ gates exactly as there; $P$ agrees with $f$ on $\{0,1\}^n$ but need not be multilinear. Expanding each path product into monomials (choose $1$ or $x_i$ from each factor $1+x_i$), the exponent of $x_i$ in any monomial is at most the number of times the path reads $x_i$; so every monomial of this expansion has $|Q(a)|\le k$, and Lemma~ML applies. (2) The formal polynomial of the circuit is $P=\sum_\Theta\prod(\text{leaf labels})$; in the expansion of a parse tree, a variable can get exponent $\ge2$ only if it occurs at two or more literal leaves, so again $|Q(a)|\le k$ by $(R_k)$. As an arithmetic circuit it has $g_0\le s+n$ gates (at most $n$ additions to form the inputs $1+x_i$).
+
+\emph{Gate count.} By (M1), from a circuit with $g$ gates for $Q$ one gets a circuit for $\Delta_iQ$ with $3g+4$ gates (three copies of the circuit, with $x_i$ replaced by $0$, by $1$, or kept; substitution of a constant for an input is free). Iterating, $\Delta_TP$ for $|T|=j\le k$ costs at most $3^j(g_0+2)-2$ gates. There are at most $\sum_{j\le k}\binom nj\le(n+1)^k$ sets $T$, and adding the results costs fewer than $(n+1)^k$ further gates. Total: fewer than $(n+1)^k3^k(g_0+2)$, which is below the stated bounds.
+\end{proof}
+
+\begin{thm}{Lemma ALG-k}[the earlier form, with a reread bound; elementary; no premise]
+If in addition every $s\to t$ path reads every variable at most $r$ times, the circuit in (1) can be built with at most $(n+1)^k(5(r+1)^2)^k\cdot4S$ gates.
+\end{thm}
+\begin{proof}
+Instead of (M1) use truncated power series: for a circuit with $g\ge1$ gates computing $Q$ of degree at most $r$ in $x_i$, carry at every node the coefficients of $x_i^0,\dots,x_i^r$ modulo $x_i^{r+1}$ (an addition gate becomes $r+1$ gates, a multiplication gate $(r+1)^2$ gates; since reduction modulo $x_i^{r+1}$ is a ring homomorphism the coefficients of the output are correct whatever the intermediate degrees), and assemble $\Delta_iQ=\sum_{j=2}^r(x_i+x_i^j)[x_i^j]Q$ with at most $4r$ further gates; this is at most $5(r+1)^2g$ gates. The degree of $P$ in each variable is at most $r$ and is not increased by any $\Delta_{i'}$. Iterate at most $k$ times, sum over at most $(n+1)^k$ sets $T$.
+\end{proof}
+
+ALG-k$'$ supersedes ALG-k; both are recorded because the checked statement of Theorem~W1 in its narrow form was derived with ALG-k.
+
+\begin{thm}{Corollary P1-k}[under $\ports$ and Premise P1]
+For all sufficiently large $N$, a syntactic $(1,+k)$ parity branching program with $S$ edges computing $\ExactHC_N$ ($n=N(N-1)$ input bits) satisfies $(n+1)^k3^{k+1}(3S+2)>2^{N^{\varepsilon(2)}}$, and a $\{\oplus,\wedge\}$-circuit with $s$ gates satisfying $(R_k)$ and computing $\ExactHC_N$ satisfies $(n+1)^k3^{k+1}(s+n+2)>2^{N^{\varepsilon(2)}}$.
+\end{thm}
+\begin{proof}
+Lemma~ALG-k$'$, Corollary~LOW-HC and P1.
+\end{proof}
+
+\section{Theorem W1}\label{sec:W1}
+
+\begin{thm}{Theorem W1}
+Assume Premise P1 and Premises P2. There are a constant $\varepsilon_1>0$ and an integer $n_0$ such that for all $n\ge n_0$: every syntactic $(1,+k)$ parity branching program with $k\le n^{\varepsilon_1}$ that computes $H_n$ has more than $2^{n^{\varepsilon_1}}$ vertices. The truth of $\ports$ is not assumed. $\varepsilon_1$ and $n_0$ are non-effective: if $\ports$ fails, any positive constant below $1/4$ can serve as $\varepsilon_1$; if $\ports$ holds, any positive constant below $\min(\varepsilon(2)/4,1/4)$ (the proof below in fact allows $\min(\varepsilon(2)/2,1/4)$ in that case).
+\end{thm}
+
+\begin{proof}
+Let $G$ compute $H_n$ with $V\le2^{n^{\varepsilon_1}}$ vertices and $k\le n^{\varepsilon_1}$. By Remark~0.5 we may assume $S<(2n+2)V^2$. Substituting constants for $b$ and for the unused bits of $z$ relabels edges by constants; this preserves the syntactic $(1,+k)$ property and does not increase $V$, $S$ or $k$.
+
+\emph{Case $\ports$.} Substitute $b=1$ to get a program for $\ExactHC_N$, $N>\sqrt{n-1}-1$. By Corollary~P1-k, $N^{\varepsilon(2)}<k\log_2(n+1)+(k+1)\log_23+\log_2(3S+2)\le2n^{\varepsilon_1}+O(n^{\varepsilon_1}\log n)$. For $\varepsilon_1<\varepsilon(2)/2$ this fails for all large $n$.
+
+\emph{Case $\nports$.} Substitute $b=0$ to get a program for $g_{N'}$ on $n'=n(N')\ge n/2$ bits (large $n$; see the proof of Theorem~A). Fix $\varepsilon'$ with $\varepsilon_1<\varepsilon'<1/4$. For large $n$, $k\le n^{\varepsilon_1}\le(n')^{\varepsilon'}$ and $V\le2^{n^{\varepsilon_1}}\le2^{(n')^{\varepsilon'}}$, contradicting Corollary~D1(ii) for $n'$ and $\varepsilon'$. (The constant edges created by the substitution are handled by step (0) of Theorem~D.)
+
+As in Theorem~A, one of the two cases holds independently of $n$.
+\end{proof}
+
+\begin{rem}{Remark 12.1}[range of $k$; upper bounds]
+The theorem is for $k$ up to a small power of $n$. It does not extend to $k$ of order $n$: by constructions checked once (same-family check only), $g_N$ has a syntactic $(1,+k)$ parity branching program of polynomial size with $k\le n/42$, and $\ExactHC_N$ has one with $k\le N$ and at most $2N^3$ edges. So neither half of $H_n$ is hard for syntactic $(1,+k)$ programs once $k$ is that large, and the two-case form cannot hold beyond $k$ of that order. Nothing is claimed for read-twice programs in general.
+\end{rem}
+
+\begin{rem}{Remark 12.2}[assuming only {\cite[Theorem~1.1]{HC}}; quasi-polynomial]
+Lemma~ALG-k$'$, Corollary~LOW-HC and \cite[Theorem~1.1]{HC} give, with no hypothesis or case distinction on ports: a syntactic $(1,+k)$ parity branching program with $S$ edges for $\ExactHC_N$ satisfies\[(n+1)^k3^{k+1}(3S+2)\ge\exp(c(\log N)^2/(\log\log N)^2);\]for $k\le c'\log N/(\log\log N)^2$ this yields $S\ge\exp(c''(\log N)^2/(\log\log N)^2)$. This is a quasi-polynomial bound, not of exponential type. (Check status: one same-family check and one cross-family check of the substitution.)
+\end{rem}
+
+\section{The circuit version: Theorems D-circ and W1-circ}\label{sec:circ}
+
+\subsection{Pieces and the splitting rule}\label{sec:pieces}
+
+Let $\Phi$ be a $\{\oplus,\wedge\}$-circuit with $s$ gates. An \emph{occurrence name} is: a $\wedge$ gate; a pair ($\oplus$ gate, chosen side); or an input. A parse tree is a tree of occurrence names. The node of $\Phi$ underlying an occurrence name is called its node; $\Phi$ has at most $s+2n+2\le s':=3s+2n+2$ nodes.
+
+A \emph{piece} is a partial parse tree: a finite rooted ordered tree labeled by names consistently with $\Phi$, in which some leaves are \emph{holes}. A hole carries a node of $\Phi$ (standing for an omitted subtree whose root is an occurrence of that node) and an identifier (a positive integer); distinct holes of a piece have distinct identifiers. The size of a piece is its number of literal leaves; holes and constant leaves count $0$. $\vars(P)$ is the set of variables at the literal leaves of $P$ and $m(P)$ the product of the labels of its non-hole leaves. If $h$ is a hole of $P$ and $P'$ a piece whose root is an occurrence of the node of $h$, gluing $P'$ into $h$ gives a piece; sizes add, and $m$ multiplies.
+
+\paragraph{Weights.} For a piece $P$ and a function $\omega$ from the holes of $P$ to the nonnegative integers, $W_\omega(v):=(\text{number of literal leaves of } P \text{ in the subtree of } v)+\sum_{\text{holes } h \text{ in the subtree of } v}\omega(h)$. At a node with two children, the heavy child with respect to $\omega$ is the one with the larger $W_\omega$, the left one in case of a tie; at a node with one child it is that child. A root-to-node path is \emph{$\omega$-heavy} if each of its nodes except the last is followed by its heavy child.
+
+\paragraph{Splitting rule.} Let $P$ have size $\sigma\ge2$. With $\omega=0$, follow heavy children from the root until the first node $u$ with $W_0(u)\le2\sigma/3$. Then $\sigma/3<W_0(u)\le2\sigma/3$: the root has weight $\sigma>2\sigma/3$, a node with one child has the weight of its child, and the heavy child of a two-child node of weight $>2\sigma/3$ has weight $>\sigma/3$. In particular $u$ is not the root, not a hole and not a constant leaf. Write $\mathrm{name}(u)$ for the node of $\Phi$ underlying $u$. Let $a=W_0(u)$, let $H$ be the set of identifiers of holes below $u$, $P{\downarrow}$ the subtree at $u$ (a piece of size $a$ whose root is an occurrence of $\mathrm{name}(u)$, with holes $H$), and $P{\uparrow}$ the piece obtained from $P$ by replacing the subtree at $u$ with a new hole $h_u$ carrying the node $\mathrm{name}(u)$ (size $\sigma-a\in[\sigma/3,2\sigma/3)$). We write $\mathrm{Split}(P)=(\mathrm{name}(u),a,H)$.
+
+\paragraph{Constraints.} A \emph{descent constraint} on a piece $R$ is a triple $\kappa=(\omega,\vartheta,h^*)$ with $\omega$ a weight function on the holes of $R$, $\vartheta$ a real number and $h^*$ a hole of $R$. $R$ satisfies $\kappa$ if the path from the root of $R$ to $h^*$ is $\omega$-heavy and $W_\omega(v)>\vartheta$ for every node $v$ of this path other than $h^*$.
+
+\begin{thm}{Lemma S1}[the splitting rule is a constraint on the upper piece]
+Let $P$ have size $\sigma\ge2$ and let $u$ be a non-root node of $P$ that is not a hole, with $a,H,P{\uparrow},P{\downarrow}$ as above. Then $\mathrm{Split}(P)=(\mathrm{name}(u),a,H)$ with cut node $u$ if and only if $a\le2\sigma/3$ and $P{\uparrow}$ satisfies $(\omega_u,2\sigma/3,h_u)$, where $\omega_u(h_u)=a$ and $\omega_u=0$ on the other holes.
+\end{thm}
+\begin{proof}
+For every node $v$ of $P{\uparrow}$, $W_{\omega_u}$ computed in $P{\uparrow}$ equals $W_0$ computed in $P$ (the hole $h_u$ stands for a subtree with $a$ literal leaves). The rule stops at $u$ exactly when the root-to-$u$ path is heavy, all nodes strictly above $u$ have weight $>2\sigma/3$, and $u$ has weight $\le2\sigma/3$.
+\end{proof}
+
+\begin{thm}{Lemma S2}[constraints split]
+Let $R$ be a piece, $u$ a non-root, non-hole node of $R$, and $R{\uparrow},R{\downarrow},h_u,a,H$ as above. Let $\kappa=(\omega,\vartheta,h^*)$ be a constraint on $R$ and define $\omega{\uparrow}$ on the holes of $R{\uparrow}$ by $\omega{\uparrow}=\omega$ on the old holes and $\omega{\uparrow}(h_u)=a+\sum_{h\in H}\omega(h)$.
+\begin{itemize}
+\item If $h^*\notin H$: $R$ satisfies $\kappa$ if and only if $R{\uparrow}$ satisfies $(\omega{\uparrow},\vartheta,h^*)$.
+\item If $h^*\in H$: $R$ satisfies $\kappa$ if and only if $R{\uparrow}$ satisfies $(\omega{\uparrow},\vartheta,h_u)$ and $R{\downarrow}$ satisfies $(\omega|_H,\vartheta,h^*)$.
+\end{itemize}
+\end{thm}
+\begin{proof}
+$W_{\omega\uparrow}$ in $R{\uparrow}$ agrees with $W_\omega$ in $R$ at every node of $R{\uparrow}$ (with $h_u$ in place of $u$), and $W_{\omega|_H}$ in $R{\downarrow}$ agrees with $W_\omega$ in $R$ at every node of $R{\downarrow}$. If $h^*$ is not below $u$, the root-to-$h^*$ path and the children of its nodes lie in $R{\uparrow}$. If $h^*$ is below $u$, the path is the concatenation of the root-to-$u$ path (conditions at nodes strictly above $u$; these are conditions on $R{\uparrow}$ with exit $h_u$) and the $u$-to-$h^*$ path (conditions at $u$ and below; these are conditions on $R{\downarrow}$).
+\end{proof}
+
+\paragraph{Types.} A \emph{type} is a tuple (root node of $\Phi$, a finite set of holes given by nodes and identifiers, a size, a finite set of constraints). $\cF(\text{type})$ is the set of all pieces whose root is an occurrence of this node, with exactly these holes, this size, satisfying all the constraints. $\cF(\mathfrak t)$ is finite. A weight function of a constraint is defined on all holes of the type; $\omega_u$ is $0$ on every hole other than $h_u$. The root of a member of $\cF(\mathfrak t)$ may be any occurrence name of the root node (for a $\oplus$ gate: either side). By Lemmas~S1 and~S2: for a type $\mathfrak t$ with size $\sigma\ge2$ and a triple $\lambda=(\nu,a,H)$, the map $P\mapsto(P{\uparrow},P{\downarrow})$ is a bijection
+\begin{equation}\tag{13.1}
+\{P\in\cF(\mathfrak t):\mathrm{Split}(P)=\lambda\}\to\cF(\mathfrak t{\uparrow})\times\cF(\mathfrak t{\downarrow}),
+\end{equation}
+with inverse given by gluing, where $\mathfrak t{\uparrow}$ and $\mathfrak t{\downarrow}$ are the types determined by $\mathfrak t$, $\lambda$ and the identifier of the new hole: $\mathfrak t{\uparrow}$ has the root of $\mathfrak t$, the holes of $\mathfrak t$ outside $H$ together with the new hole, size $\sigma-a$, the constraint $(\omega_u,2\sigma/3,h_u)$ and the transformed constraints of $\mathfrak t$; $\mathfrak t{\downarrow}$ has root node $\nu$, holes $H$, size $a$, and the constraints of $\mathfrak t$ with exit in $H$, restricted. (If $a>2\sigma/3$ or $a\le\sigma/3$, or if $H$ is not a set of holes of $\mathfrak t$, the left side is empty; such $\lambda$ are discarded. For the remaining $\lambda$ the proof is: the forward map lands in the product by Lemmas~S1 and~S2; conversely, gluing $R{\downarrow}$ into the new hole of $R{\uparrow}$ gives a piece $P$ with the root, holes and size of $\mathfrak t$, the gluing point is neither the root nor a hole because both parts have positive size, the rule stops there by Lemma~S1, and $P$ satisfies the constraints of $\mathfrak t$ by Lemma~S2.)
+
+\subsection{Theorem D-circ}
+
+\begin{thm}{Theorem D-circ}[elementary; no premise]
+Let $n\ge3$ and let $\Phi$ be a $\{\oplus,\wedge\}$-circuit with $s$ gates satisfying $(C_k)$, of syntactic degree at most $\Lambda$, $\Lambda\ge2$. Put $D=\lceil\log_{3/2}\Lambda\rceil$, $\tau=\max(1,\lceil\sqrt{(D+2)kn}\rceil)$, $s'=3s+2n+2$. Then the truth table of $f_\Phi$ is, over $\F_2$, a sum of at most
+\[
+L\le(\Lambda+1)(s'\Lambda2^D)^D
+\]
+terms, each of rank at most $(2n+1)^{\tau(D+1)}$ on its own balanced cut of $[n]$.
+\end{thm}
+
+\begin{proof}
+A \emph{class} is given by a number $j\in\{0,\dots,\Lambda\}$ and a history $(\lambda_1,\dots,\lambda_T)$, $T\le D$; it comes with types $\mathfrak t_0,\dots,\mathfrak t_T$ such that the class, as a set of parse trees of the output with $j$ literal leaves, is in bijection with $\prod_i\cF(\mathfrak t_i)$ by cutting, the inverse being gluing. We define classes recursively.
+\begin{itemize}
+\item Start: for each $j$, the class with empty history consists of all parse trees of the output with exactly $j$ literal leaves; it has one type (output node, no holes, size $j$, no constraints).
+\item Step: let a class with types $\mathfrak t_0,\dots,\mathfrak t_T$ be given. If some $\cF(\mathfrak t_i)$ is empty the class is empty and is discarded. Otherwise the families $\cF(\mathfrak t_i)$, with $\vars$ and $m$ as in~\ref{sec:pieces}, satisfy (X) of Section~10.1: for $P\in\cF(\mathfrak t_i)$, $P'\in\cF(\mathfrak t_{i'})$, $i\ne i'$, pick members of the other families and glue everything into a parse tree $\Theta$; $P$ and $P'$ are the pieces of $\Theta$ at two cut nodes $u,u'$. If $u'$ is a descendant of $u$, the leaves of $P'$ lie in $\Theta_{u'}$ and those of $P$ outside $\Theta_{u'}$; otherwise (neither below the other, or $u$ below $u'$, symmetric) the leaves of $P$ lie in $\Theta_u$ and those of $P'$ outside. In both cases $(C_k)$ gives $|\vars(P)\cap\vars(P')|\le k$. If $T\le D$, Lemma~BELT(e) applies: at most one family is bad. If none is bad, the class is final. If $\cF(\mathfrak t_i)$ is bad, its size $\sigma$ exceeds $\tau\ge1$ by Lemma~BELT(d), so $\sigma\ge2$; replace the class by the classes with histories $(\lambda_1,\dots,\lambda_T,\lambda)$, one for each triple $\lambda=(\nu,a,H)$, with $\mathfrak t_i$ replaced by $\mathfrak t_i{\uparrow}$ and $\mathfrak t_i{\downarrow}$ according to (13.1) (the new hole gets identifier $T+1$). By (13.1) these classes partition the old class and each is again a product of its families. The index $i$ of the split type is determined by the types, hence by the history.
+\item Termination and count. The other families are unchanged by a step, so they are not bad afterwards; a bad family after the step is one of the two new ones, of size at most $2\sigma/3$. After $t$ steps a bad family has size at most $(2/3)^t\Lambda$; for $t=D$ this is at most $1\le\tau$, so it is not bad. Hence $T\le D$ throughout, final classes have at most $D+1$ families, and every piece has at most $D$ holes. In each step there are at most $s'$ choices of $\nu$, at most $\Lambda$ of $a$ and at most $2^D$ of $H$. So there are at most $(\Lambda+1)(s'\Lambda2^D)^D$ final classes.
+\item Terms. The parse trees of the output are partitioned into the final classes. For a final class, $\sum_{\Theta\text{ in the class}}m(\Theta)=\prod_iF_i$ with $F_i=\sum_{P\in\cF(\mathfrak t_i)}m(P)$, by the product structure. Since $f_\Phi=\sum_\Theta m(\Theta)$, $f_\Phi$ is the sum of these terms, and Lemma~BELT(f) bounds the rank of each on a balanced cut.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{rem}{Remark 13.3}
+For a parity branching program viewed as a circuit (every $\wedge$ has a literal as one child) the proof specializes to a variant of Theorem~D with pieces instead of intervals. Condition $(C_k)$ is what the proof uses; it is weaker than $(R_k)$.
+\end{rem}
+
+\begin{thm}{Corollary D1-circ}[under $\nports$; premises of Proposition B]
+For every constant $a\ge0$ there are $c_a,c'_a>0$ such that for large even $N$, $n=n(N)$: a $\{\oplus,\wedge\}$-circuit with $s$ gates satisfying $(C_k)$, of syntactic degree at most $n^a$, that computes $g_N$ on $\{0,1\}^n$, with $k\le c_an/(\log n)^{10}$, has $\log_2s>c'_a\sqrt n/(\log n)^{11/4}$.
+\end{thm}
+\begin{proof}
+As Corollary~D1(i), with $\log_2L\le\log_2(\Lambda+1)+D(\log_2s'+\log_2\Lambda+D)$ and $D=O(a\log n)$.
+\end{proof}
+
+\subsection{Theorem W1-circ}
+
+\begin{thm}{Theorem W1-circ}
+Assume Premise P1 and Premises P2. There are a constant $\varepsilon_1>0$ and an integer $n_0$ such that for all $n\ge n_0$ the following holds. Let $\Phi$ be a $\{\oplus,\wedge\}$-circuit that computes $H_n$ on $\{0,1\}^n$ and such that
+\begin{itemize}
+\item[(1)] in every parse tree of the output at most $k\le n^{\varepsilon_1}$ variables occur at two or more literal leaves (condition $(R_k)$), and
+\item[(2)] every parse tree of the output has at most $2^{n^{\varepsilon_1}}$ literal leaves (syntactic degree at most $2^{n^{\varepsilon_1}}$, Definition~0.10).
+\end{itemize}
+Then $\Phi$ has more than $2^{n^{\varepsilon_1}}$ gates. The truth of $\ports$ is not assumed. $\varepsilon_1$ and $n_0$ are non-effective: if $\ports$ fails, any positive constant below $1/4$ can serve as $\varepsilon_1$; if it holds, any positive constant below $\min(\varepsilon(2)/2,1/4)$.
+\end{thm}
+
+\begin{proof}
+Let $\Phi$ have $s\le2^{n^{\varepsilon_1}}$ gates. Substituting constants for $b$ and the unused bits of $z$ turns literal leaves into constant leaves; this does not increase $s$, preserves $(R_k)$, hence $(C_k)$, and does not increase the syntactic degree.
+
+\emph{Case $\ports$.} With $b=1$, Corollary~P1-k gives $N^{\varepsilon(2)}<k\log_2(n+1)+(k+1)\log_23+\log_2(s+n+2)=O(n^{\varepsilon_1}\log n)$, false for large $n$ if $\varepsilon_1<\varepsilon(2)/2$ (recall $N>\sqrt{n-1}-1$). Hypothesis (2) is not used in this case; hypothesis (1) is.
+
+\emph{Case $\nports$.} With $b=0$ we get a circuit for $g_{N'}$ on $n'\ge n/2$ bits satisfying $(C_k)$ with $\Lambda\le2^{n^{\varepsilon_1}}$. Then $D\le2n^{\varepsilon_1}+1$, $\tau\le3n^{1/2+\varepsilon_1}$, and Theorem~D-circ gives $\log_2R\le Cn^{1/2+2\varepsilon_1}\log n$ and $\log_2L\le n^{\varepsilon_1}+1+D(\log_2s'+n^{\varepsilon_1}+D)\le9n^{2\varepsilon_1}$ for large $n$. For $\varepsilon_1<1/4$ (and after passing from $n$ to $n'\ge n/2$ as in Theorem~W1) both are inside the budget of Proposition~B$'$: contradiction. Hypothesis (2) is used here: $D$ is proportional to the logarithm of the syntactic degree.
+\end{proof}
+
+\begin{rem}{Remark 13.5}[what the model contains]
+$k=0$: syntactically multilinear $\{\oplus,\wedge\}$-circuits (Theorem~A(ii), which has no degree hypothesis and a better exponent). Syntactic $(1,+k)$ parity branching programs are the special case of Theorem~W1.
+\end{rem}
+
+\begin{rem}{Remark 13.6}[the degree hypothesis must be syntactic]
+Take a variable $x_1$ and gates $y_0=x_1$, $y_{i+1}=y_i\wedge y_i$ for $i<s-2$, and output $(y_{s-2}\oplus y_{s-2})\oplus\Phi_0$. Every parse tree rereads at most the one variable $x_1$ beyond those of $\Phi_0$, the two copies of $y_{s-2}$ cancel in the output polynomial, so the degree of the output polynomial is that of $\Phi_0$, but some parse trees have $2^{s-2}$ literal leaves. With ``degree of the output polynomial'' in place of (2), the quantity $D$ in Theorem~D-circ is not controlled and the proof of the $\nports$ case fails already for $k=1$. We do not know whether the statement itself fails; it is simply not proved, and must not be written, without (2) in the syntactic sense.
+\end{rem}
+
+\begin{rem}{Remark 13.7}
+Theorem~W1-circ must also not be written with $(C_k)$ in place of $(R_k)$: the $\ports$ case uses Lemma~ALG-k$'$, which needs $(R_k)$. Under $(C_k)$ alone only the $\nports$ side (Corollary~D1-circ) is available.
+\end{rem}
+
+\section{Scope and limits}\label{sec:scope}
+
+Every item here is part of the statements above and must accompany any citation of them.
+
+\paragraph{Premises.}
+\begin{enumerate}
+\item Theorems A, W1 and W1-circ assume Premise P1 (\cite[Theorem~12.2]{HC}, a statement of \cite{HC} that is not formalized and whose proof we did not read) and Premises P2 (the statements (H1)--(H7), (H9) of \cite{HC}; the body of two proofs of \cite{HC}: Section~10.3 except the display (10.3) and the second half of its justification, and the paragraph ``From exterior sectors to ordinary powers'' in the proof of Theorem~11.2; and, through these, \cite[Proposition~9.2, Lemma~9.1, Lemma~7.2]{HC}, which no checker verified; and, outside \cite{HC}, the variance inequality and the contraction property of barycenters in Hadamard spaces and the inequalities of Markov, Bernstein and Hoeffding). They are consequences of \cite{HC}; without naming these premises they must not be called free of assumptions.
+\item Propositions B, B$'$, Corollaries F, D1, D1-circ assume $\nports$ and Premises P2. Whether $\ports$ holds is open; nothing here decides it.
+\item The proofs of \cite[Theorem~6.1]{HC} and \cite[Lemma~7.2]{HC} were not read by any checker.
+\item Lemma Q1 is stated over an infinite algebraically closed field only.
+\end{enumerate}
+
+\paragraph{Models.}
+\begin{enumerate}\setcounter{enumi}{4}
+\item ``Syntactic'' cannot be dropped anywhere: the conditions quantify over all paths (all parse trees), including those consistent with no input. For semantic (weakly) read-once parity branching programs the statements are not claimed and are expected to be false: $\ExactHC_N$ has such a program with $O(N^3)$ edges (constructed and checked for small $N$ by our checkers), and the proofs of Lemma~R1 and Lemma~ALG fail for it.
+\item Nothing is claimed for general Boolean circuits, for general parity branching programs, for read-$k$ programs with $k\ge2$ (in particular read-twice), for semantically multilinear circuits, or for syntactic $(1,+k)$ programs with $k$ of order $n/\mathrm{polylog}(n)$ or larger. For $k\ge\max(N,N'r'/2)$ ($r'=\lceil\log_2(N'/2)\rceil$) polynomial-size syntactic $(1,+k)$ programs for both halves of $H_n$ exist (Remark~12.1).
+\item Theorem W1-circ needs both the per-parse-tree reread count $(R_k)$ and the bound on the syntactic degree (number of literal leaves of every parse tree). Neither can be replaced by $(C_k)$ alone or by the degree of the output polynomial (Remarks~13.6, 13.7).
+\item Corollaries D1(i) and D1-circ (the range $k\le cn/(\log n)^{10}$ under $\nports$) require polynomially bounded path length, respectively syntactic degree. Without it the range is $k\le n^\varepsilon$, $\varepsilon<1/4$.
+\item Theorem D and Theorem D-circ give a different cut for each term, not a common cut.
+\end{enumerate}
+
+\paragraph{Functions and constants.}
+\begin{enumerate}\setcounter{enumi}{9}
+\item $H_n$ bundles two functions, $\ExactHC_N$ and $g_{N'}$, by a selector bit. The lower bound comes from one half or the other depending on $\ports$. It is not a bound for one of these functions that holds in both cases: for $\ExactHC_N$ we have, when $\ports$ fails, only the quasi-polynomial bound of Remark~9.5, and for $g_{N'}$ we have nothing when $\ports$ holds.
+\item $\varepsilon_0$, $\varepsilon_1$ and $n_0$ are non-effective. The bounds have the form $2^{n^\varepsilon}$ with $\varepsilon<1/2$ (Theorem~A) or $\varepsilon<1/4$ (Theorems~W1, W1-circ); they are not exponential in a constant multiple of $n$.
+\item Propositions B and B$'$ exclude only: exact sums over fields of characteristic $2$ (and Zariski closures over the algebraic closure), with balanced cuts in the stated sense, with $(L,R)$ inside the stated budgets. Not excluded: $(L,R)$ outside the budgets; cuts with a side smaller than the stated balance; sums over fields of odd characteristic, or over characteristic $0$ (for characteristic $0$, exact sums all of whose terms have entries in $\mathbb Z_{(2)}$ are excluded by reduction mod $2$, but not closures and not sums with denominators divisible by $2$); decompositions chosen depending on the function in ways not of the form $\Sigma(\Xi;L,R)$; the case that $\ports$ holds; approximate decompositions that may err on a fraction of inputs ($E_N$ and $g_N$ have exponentially small density of ones, so the zero tensor approximates them).
+\end{enumerate}
+
+\paragraph{Position.}
+\begin{enumerate}\setcounter{enumi}{12}
+\item Quasi-polynomial lower bounds for syntactic read-once parity branching programs for $\ExactHC_N$ already follow from \cite[Theorem~1.1]{HC} alone (Remark~9.5), (and, by the same two lemmas, from any superpolynomial lower bound for general arithmetic circuits computing $\HC_N$ over $\F_2$); what Theorem~A adds under P1 and P2 is the step to $2^{n^{\varepsilon_0}}$.
+\item Literature. Jukna's book (Boolean Function Complexity, 2012)~\cite{Jukna} poses as Research Problem~16.14 the task of proving an exponential lower bound for read-once parity branching programs (we verified the wording in the author's online draft, not in the published version). The most recent source we found that describes superpolynomial bounds for this model as open is Volk, arXiv:2607.05944 (July 2026)~\cite{Volk}, which proves $\Omega(n^2/\log^2n)$. In our search up to 2026-11-28 (arXiv listings and API, the ECCC 2026 list, OpenAlex, the Zenodo API, the public repositories accompanying \cite{HC} and the VP $\ne$ VNP release, Jukna's and Volk's web pages, and four web search queries; citing-paper lists on Google Scholar and social media were not searched) we found no earlier statement of an exponential-type lower bound for syntactic read-once parity branching programs without obliviousness or graph-driven restrictions, or for syntactically multilinear ABPs. \cite{HC} and its companion papers do not mention these models. Theorem~A(i) has the shape of the syntactic version of Jukna's problem, conditional on P1 and P2 and with a bound of type $2^{n^{\varepsilon_0}}$; we do not claim to have solved that problem, and whether ``exponential'' there may be read as this type is not for us to decide. For the $(1,+k)$ parity model and for the circuit model of Section~\ref{sec:circ} we have not surveyed the literature at all.
+\end{enumerate}
+
+\paragraph{Check status.} See \texttt{STATEMENTS.md} for which checker read what. Corrections made by the cross-family checks were adopted in their narrowing direction and were not themselves re-checked by a same-family check.
